@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="Harmonies 3D">
 <meta name="theme-color" content="#140c06">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Cpath d=%27M16 2l12 7v14l-12 7-12-7V9z%27 fill=%27%234f6a2c%27/%3E%3Cpath d=%27M16 9l6 3.5v7L16 23l-6-3.5v-7z%27 fill=%27%2388ad38%27/%3E%3C/svg%3E">
-<title>Harmonies · 3D v3.23</title>
+<title>Harmonies · 3D v3.25</title>
 <style>
 /* v3.18: type is embedded (latin subsets, ~80 KB) so the game looks the same offline,
    in the iOS webview and on the web: Fraunces (soft, wght 400-800, opsz 9-72) for
@@ -730,6 +730,275 @@ button.p-last svg{width:10px;height:10px;flex:none;fill:none;stroke:var(--ink-2)
   .bf-row .bar{transition:none}
 }
 #liftCubes{position:absolute;inset:0;pointer-events:none}
+
+/* ---------- v3.24: reroll the opening ---------- */
+#rr{position:fixed;inset:0;z-index:13;display:none;align-items:center;justify-content:center;
+  padding:calc(12px + var(--safe-t)) 14px calc(12px + var(--safe-b));background:rgba(12,8,3,.56)}
+#rr.open{display:flex;animation:fadeIn .2s ease both}
+#rr .pbox{width:min(94vw,410px);max-height:100%;overflow:auto;padding:16px 14px 13px;text-align:center;
+  background:var(--stock);border:1px solid var(--edge);border-radius:var(--r-l);
+  box-shadow:0 1px 0 rgba(255,255,255,.7) inset, 0 18px 50px rgba(0,0,0,.42);animation:sheetIn .3s cubic-bezier(.2,.8,.2,1) both}
+#rr h3{font-family:var(--serif);font-weight:700;font-size:var(--t-xl);margin:0 0 3px;color:var(--ink);overflow-wrap:anywhere}
+#rr .sub{font-size:var(--t-s);font-weight:600;color:var(--ink-2);margin:0 0 12px;line-height:1.4}
+.rr-opts{display:grid;gap:8px;margin-bottom:12px}
+.rr-opts:empty{display:none}
+button.rr-opt{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;padding:9px 12px;text-align:left}
+.rr-opt .ic{display:flex;justify-content:center;gap:1px;flex:none;width:86px}
+.rr-opt .ic svg{width:42px;height:29px}
+.rr-opt .tx{display:flex;flex-direction:column;gap:2px;min-width:0}
+.rr-opt .nm{font-family:var(--serif);font-weight:650;font-size:var(--t-l);color:var(--ink)}
+.rr-opt .ds{font-size:var(--t-xs);font-weight:600;color:var(--ink-2);line-height:1.3}
+.rr-show{display:flex;justify-content:center;gap:10px;padding:2px 0 4px}
+.rr-show svg{width:70px;height:48px}
+#rr .btnrow{justify-content:center}
+#rr .btnrow button{min-width:118px}
+/* points lifting off a move */
+#pops{position:fixed;inset:0;z-index:6;pointer-events:none;overflow:hidden}
+.pop{position:absolute;font-family:var(--serif);font-style:normal;font-weight:800;font-size:22px;line-height:1;white-space:nowrap;
+  padding:3px 9px 4px;border-radius:999px;background:rgba(255,251,241,.95);color:var(--moss-ink);
+  box-shadow:0 2px 8px rgba(0,0,0,.32);font-variant-numeric:lining-nums;animation:popUp 1.3s cubic-bezier(.2,.8,.2,1) both}
+.pop.down{color:#9b1f26}
+.pop.chip{font-size:15px;padding:2px 8px 3px;animation-name:popDn}
+@keyframes popUp{0%{opacity:0;transform:translate(-50%,-30%) scale(.6)} 14%{opacity:1;transform:translate(-50%,-75%) scale(1.14)}
+  26%{transform:translate(-50%,-85%) scale(1)} 70%{opacity:1} 100%{opacity:0;transform:translate(-50%,-200%) scale(1)}}
+@keyframes popDn{0%{opacity:0;transform:translate(-50%,-40%) scale(.6)} 14%{opacity:1;transform:translate(-50%,12%) scale(1.12)}
+  26%{transform:translate(-50%,0) scale(1)} 70%{opacity:1} 100%{opacity:0;transform:translate(-50%,80%) scale(1)}}
+
+/* ---------- v3.24: the ways into the scorebook ---------- */
+button.st-slim{min-height:54px;padding:9px 16px}
+.st-slim .st-l1{font-size:var(--t-l)}
+.st-slim .st-l2{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.sum-actions button.ico{flex:none;width:42px;padding:7px 0}
+.sum-actions button.ico svg{width:17px;height:17px}
+
+/* ---------- v3.24: the scorebook ---------- */
+#book{position:fixed;inset:0;z-index:15;display:none;align-items:center;justify-content:center;
+  padding:calc(14px + var(--safe-t)) calc(14px + var(--safe-r)) calc(14px + var(--safe-b)) calc(14px + var(--safe-l));
+  background:rgba(12,8,3,.64)}
+#book.open{display:flex;animation:fadeIn .2s ease both}
+.bk-sheet{position:relative;display:flex;flex-direction:column;width:min(100%,1060px);height:100%;max-height:940px;overflow:hidden;
+  background-color:var(--stock);
+  background-image:repeating-linear-gradient(3deg, rgba(120,96,50,.028) 0 2px, transparent 2px 7px),
+    repeating-linear-gradient(93deg, rgba(120,96,50,.02) 0 1px, transparent 1px 5px);
+  border:1px solid var(--edge);border-radius:20px;box-shadow:0 1px 0 rgba(255,255,255,.7) inset, 0 26px 64px rgba(0,0,0,.5);
+  animation:sheetIn .34s cubic-bezier(.2,.8,.2,1) both}
+.bk-top{flex:none;display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;padding:12px 14px 6px}
+.bk-top h2{order:1;font-family:var(--serif);font-weight:700;font-size:var(--t-2x);line-height:1.1;margin:0;color:var(--ink)}
+#bkClose{order:2;margin-left:auto;flex:none}
+.bk-rivals{order:3;flex:1 0 100%;display:flex;gap:6px;overflow-x:auto;padding:2px 2px 6px;scrollbar-width:none;touch-action:pan-x;
+  -webkit-overflow-scrolling:touch}
+.bk-rivals::-webkit-scrollbar{display:none}
+button.bk-rv{flex:none;display:flex;align-items:center;gap:6px;min-height:34px;padding:5px 11px;border-radius:999px;font-size:var(--t-s)}
+.bk-rv svg{width:11px;height:11px;flex:none}
+.bk-rv .nm{max-width:9em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bk-rv .n{font-size:var(--t-xs);font-weight:800;color:var(--ink-3);font-variant-numeric:tabular-nums}
+button.bk-rv.on{background:var(--moss);border-color:var(--moss-dk);color:#f8f1dd;box-shadow:0 1px 0 rgba(255,255,255,.22) inset, 0 2px 0 var(--moss-dk)}
+.bk-rv.on .n{color:rgba(248,241,221,.75)}
+.bk-scroll{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;
+  padding:2px 12px calc(14px + var(--safe-b))}
+.bk-hero{position:relative;overflow:hidden;border-radius:14px;color:#f7eed6;padding:14px 12px 16px;margin-bottom:8px;
+  background:radial-gradient(90% 150% at 50% -25%, rgba(160,200,80,.36), rgba(160,200,80,0) 62%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='32' viewBox='0 0 28 32'%3E%3Cpath d='M14 1.5l12 7v14l-12 7-12-7v-14z' fill='none' stroke='%23ffffff' stroke-opacity='.07' stroke-width='1.2'/%3E%3C/svg%3E"),
+    linear-gradient(160deg,#58762f 0%,#34481c 56%,#243318 100%)}
+.bk-hero::after{content:'';position:absolute;left:0;right:0;bottom:0;height:5px;
+  background:linear-gradient(90deg, var(--water) 0 16.66%, var(--mtn) 0 33.33%, var(--trunk) 0 50%,
+    var(--leaf) 0 66.66%, var(--field) 0 83.33%, var(--coral) 0)}
+.bk-vs{display:flex;align-items:center;justify-content:center;gap:11px}
+.bk-vs b{font-family:var(--serif);font-weight:700;font-size:52px;line-height:.92;color:#fff8e6;font-variant-numeric:lining-nums;
+  text-shadow:0 2px 10px rgba(0,0,0,.25)}
+.bk-vs .dash{font-family:var(--serif);font-size:32px;color:rgba(247,238,214,.5)}
+.bk-vs .s{display:flex;align-items:center;gap:7px;min-width:0;font-weight:800;font-size:13px;color:rgba(247,238,214,.92)}
+.bk-vs .s svg{width:17px;height:17px;flex:none;padding:3px;border-radius:50%;background:#fffbf1}
+.bk-vs .nm{max-width:8em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bk-line{margin:7px auto 9px;max-width:46em;text-align:center;font-size:12.5px;font-weight:700;line-height:1.4;color:rgba(247,238,214,.86)}
+.bk-run{display:flex;align-items:center;justify-content:center;gap:4px;width:max-content;max-width:100%;margin:0 auto 11px;padding:5px 11px;
+  border-radius:999px;background:rgba(255,251,241,.95)}
+.bk-run span{margin-right:4px;font-size:9.5px;font-weight:900;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-2)}
+.bk-run svg{width:11px;height:11px;flex:none}
+.bk-tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.bk-tile{display:flex;flex-direction:column;gap:1px;min-width:0;padding:7px 9px 8px;border-radius:10px;
+  background:rgba(255,251,241,.1);border:1px solid rgba(247,238,214,.17)}
+.bk-tile .l{font-size:9px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;color:rgba(247,238,214,.68);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bk-tile b{font-family:var(--serif);font-weight:700;font-size:21px;line-height:1.12;color:#fff8e6;font-variant-numeric:lining-nums;white-space:nowrap}
+.bk-tile .s{font-size:10.5px;font-weight:700;color:rgba(247,238,214,.74);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* on a phone only the tabs stay put while the page scrolls; the filters scroll away with it */
+.bk-bar{display:contents}
+.bk-tabwrap{position:sticky;top:-2px;z-index:3;margin:0 -12px;padding:6px 12px;background:var(--stock)}
+.bk-tabwrap::after{content:'';position:absolute;left:0;right:0;top:100%;height:9px;pointer-events:none;
+  background:linear-gradient(var(--stock),rgba(245,238,219,0))}
+.bk-tabs{display:flex;gap:3px;padding:3px;border-radius:13px;background:var(--stock-lo);border:1px solid var(--edge-soft)}
+.bk-tabs button{flex:1;min-height:36px;padding:6px 4px;border-radius:10px;border-color:transparent;background:transparent;box-shadow:none;
+  color:var(--ink-2);font-size:var(--t-s)}
+.bk-tabs button.on{background:var(--stock-hi);border-color:var(--edge);color:var(--ink);box-shadow:0 1px 0 rgba(255,255,255,.8) inset, 0 1px 3px rgba(50,36,14,.18)}
+.bk-tabs button:active:not(:disabled){transform:none}
+.bk-filters{display:flex;gap:6px 8px;flex-wrap:wrap;margin:1px 0 9px}
+.seg{display:inline-flex;gap:2px;padding:2px;border-radius:10px;background:var(--stock-lo);border:1px solid var(--edge-soft)}
+.seg button{min-height:30px;padding:4px 10px;border-radius:8px;border-color:transparent;background:transparent;box-shadow:none;
+  font-size:var(--t-xs);color:var(--ink-2)}
+.seg button[aria-pressed="true"]{background:var(--stock-hi);border-color:var(--edge);color:var(--ink);box-shadow:0 1px 2px rgba(50,36,14,.16)}
+.seg button:active:not(:disabled){transform:none}
+.seg.sm button{min-height:26px;padding:3px 8px}
+.bk-card{position:relative;margin:0 0 10px;padding:11px 12px 11px;border-radius:14px;background:var(--stock-hi);border:1px solid var(--edge-soft);
+  box-shadow:0 1px 0 rgba(255,255,255,.8) inset, 0 1px 3px rgba(50,36,14,.1)}
+.bk-card.flush{padding:2px 0 4px;overflow:hidden}
+.bk-card > header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 10px;margin:0 0 6px}
+.bk-card h3{font-family:var(--serif);font-weight:650;font-size:var(--t-l);line-height:1.2;margin:0;color:var(--ink)}
+.bk-card h4.sub{display:flex;align-items:center;gap:6px;margin:0 0 4px;font-size:12px;font-weight:800;color:var(--ink-2)}
+.bk-card h4.sub svg{width:11px;height:11px;flex:none}
+.bk-key{display:flex;flex-wrap:wrap;gap:4px 13px;margin:0 0 6px;font-size:11px;font-weight:800;color:var(--ink-2)}
+.bk-card > header .bk-key{margin:0}
+.bk-key span{display:inline-flex;align-items:center;gap:5px;max-width:13em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bk-key svg{width:11px;height:11px;flex:none}
+.bk-key svg[viewBox="0 0 18 12"]{width:17px}
+.bk-plot{width:100%;min-width:0}
+.bk-plot svg{display:block;max-width:100%;height:auto;touch-action:pan-y;-webkit-user-select:none;user-select:none}
+.bk-svg text{font-family:var(--sans);font-size:10.5px;font-weight:700;fill:var(--ink-2)}
+.bk-svg text.ax{font-size:9.5px;fill:var(--ink-3);font-variant-numeric:tabular-nums}
+.bk-svg text.v{font-size:11px;font-weight:800;fill:var(--ink);font-variant-numeric:tabular-nums}
+.bk-svg text.lbl{font-size:10.5px;font-weight:800;fill:var(--ink-2)}
+.bk-svg:focus{outline:none}
+.bk-svg:focus-visible{outline:3px solid var(--glow);outline-offset:2px;border-radius:6px}
+.bk-svg .hit{cursor:crosshair}
+.bk-svg [data-tip]{cursor:pointer}
+.bk-note, .bk-p{margin:7px 0 0;font-size:11.5px;font-weight:600;line-height:1.45;color:var(--ink-2)}
+.bk-p{margin:0 0 9px;font-size:var(--t-s)}
+.bk-two{display:grid;grid-template-columns:1fr;gap:12px}
+.bk-two > div{min-width:0}
+.el-grid{display:grid;grid-template-columns:1fr;gap:12px 16px}
+.el-panel{min-width:0}
+.el-panel h4{display:flex;align-items:center;gap:6px;margin:0 0 2px;font-size:12.5px;font-weight:800;color:var(--ink)}
+.el-panel .lead-tag{margin-left:auto;padding:2px 8px;border-radius:999px;background:var(--stock-lo);font-size:10.5px;font-weight:800;color:var(--ink-2);
+  max-width:11em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.el-ic{display:inline-grid;place-items:center;width:14px;height:14px;flex:none;vertical-align:-2px}
+.el-ic svg{width:14px;height:14px;fill:var(--c)}
+.tug{display:grid;grid-template-columns:104px 50px 1fr 50px;align-items:center;column-gap:8px;height:29px}
+.tug .k{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:800;color:var(--ink-2);white-space:nowrap}
+.tug b{font-family:var(--serif);font-weight:700;font-size:15px;color:var(--ink-3);font-variant-numeric:tabular-nums lining-nums}
+.tug b.a{text-align:right}
+.tug b.lead{color:var(--ink)}
+.tug .bar{position:relative;display:flex;gap:2px;height:8px}
+.tug .bar i{display:block;height:8px;border-radius:4px;min-width:2px}
+.tug .ya{background:#88ad38} .tug .yb{flex:1;background:#cc2e35}
+.tug .bar::after{content:'';position:absolute;left:50%;top:-4px;bottom:-4px;width:2px;margin-left:-1px;border-radius:1px;background:var(--ink);opacity:.6}
+.bk-mini{width:100%;border-collapse:collapse;font-size:12.5px}
+.bk-mini th, .bk-mini td{padding:6px 6px;text-align:right;font-weight:700;color:var(--ink);border-top:1px solid var(--edge-soft);font-variant-numeric:tabular-nums}
+.bk-mini thead th{border-top:none;font-size:9.5px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}
+.bk-mini tbody th{text-align:left;font-weight:800;color:var(--ink-2)}
+.bk-facts{margin:0;display:grid;grid-template-columns:1fr}
+.bk-facts div{display:grid;grid-template-columns:minmax(120px, 38%) 1fr;gap:10px;padding:6px 0;border-top:1px solid var(--edge-soft)}
+.bk-facts div:first-child{border-top:none}
+.bk-facts dt{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:800;color:var(--ink-2)}
+.bk-facts dd{margin:0;font-size:12.5px;font-weight:700;color:var(--ink);line-height:1.35}
+.bk-empty{padding:26px 16px 22px;text-align:center}
+.bk-empty h3{font-family:var(--serif);font-weight:700;font-size:var(--t-xl);margin:0 0 6px;color:inherit}
+.bk-empty p{margin:0 auto;max-width:34em;font-size:var(--t-s);font-weight:600;line-height:1.45;color:var(--ink-2)}
+.bk-hero .bk-empty p{color:rgba(247,238,214,.82)}
+.bk-ask{margin:0 0 10px;padding:12px 12px 12px;border-radius:14px;background:#fff6d8;border:1px solid #e2c26a;
+  box-shadow:0 1px 0 rgba(255,255,255,.8) inset, 0 2px 6px rgba(120,90,20,.14)}
+.bk-ask h4{font-family:var(--serif);font-weight:700;font-size:var(--t-l);margin:0 0 4px;color:var(--ink)}
+.bk-ask p{margin:0 0 10px;font-size:var(--t-s);font-weight:600;line-height:1.45;color:var(--ink-2)}
+.bk-actions{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px}
+.bk-card.flush .bk-actions{margin:8px 12px 6px}
+.bk-table{width:100%;border-collapse:collapse;font-size:13px}
+.bk-table th, .bk-table td{padding:0 8px;height:40px;text-align:left;border-top:1px solid var(--edge-soft);font-weight:700;color:var(--ink-2);white-space:nowrap}
+.bk-table thead th{height:30px;border-top:none;font-size:9.5px;font-weight:900;letter-spacing:.07em;text-transform:uppercase;color:var(--ink-3)}
+.bk-table .num{text-align:right;font-variant-numeric:tabular-nums}
+.bk-table td.num{font-family:var(--serif);font-size:15px;color:var(--ink-3)}
+.bk-table td.won{color:var(--ink)}
+.bk-table td.d{font-family:var(--sans);font-size:12px;color:var(--ink-2)}
+.bk-table tr.g{cursor:pointer}
+.bk-table tr.g:hover td, .bk-table tr.g.open td{background:rgba(120,96,50,.06)}
+.bk-table tr.g:focus-visible{outline:3px solid var(--glow);outline-offset:-3px}
+.bk-table th:first-child, .bk-table td:first-child{padding-left:12px} .bk-table th:last-child, .bk-table td:last-child{padding-right:12px}
+.bk-table .src{margin-left:7px;padding:1px 6px 2px;border-radius:999px;background:var(--stock-lo);font-size:9.5px;font-weight:800;letter-spacing:.03em;color:var(--ink-3)}
+.bk-table .fst{display:inline-block;width:8px;height:8px;margin-right:5px;border-radius:50%;border:1.7px solid #c98e12;vertical-align:1px}
+.bk-table tr.x td{height:auto;padding:8px 12px 10px;white-space:normal;background:rgba(120,96,50,.06);border-top:none}
+.six{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.six span{display:flex;align-items:center;justify-content:center;gap:4px;padding:5px 4px;border-radius:8px;background:var(--stock-hi);border:1px solid var(--edge-soft);
+  font-size:12px;font-weight:700;color:var(--ink-3)}
+.six b{font-family:var(--serif);font-size:14px;color:var(--ink-3)}
+.six .a b:first-of-type, .six .b b:last-of-type{color:var(--ink)}
+.bk-table .meta{margin:7px 0 0;font-size:11.5px;font-weight:600;color:var(--ink-2);line-height:1.5}
+button.rm{min-height:30px;padding:4px 8px;margin-left:4px;font-size:11.5px;color:#9b1f26}
+button.rm.armed{background:rgba(204,46,53,.1)}
+.bk-form label{display:flex;flex-direction:column;gap:4px;font-size:var(--t-xs);font-weight:800;color:var(--ink-2);min-width:0}
+.bk-form input, .bk-form select, .bk-keyform input, #bkMerge{height:42px;padding:0 10px;border:1px solid var(--edge);border-radius:var(--r-m);
+  font-family:var(--sans);font-weight:700;font-size:16px;color:var(--ink);background:#fff;box-shadow:inset 0 1px 2px rgba(50,36,14,.12);min-width:0;width:100%}
+.bf-top{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px;margin-bottom:10px}
+.bf-first{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 10px;margin:0 0 10px;font-size:var(--t-s);font-weight:800;color:var(--ink-2)}
+.bf-grid{width:100%;border-collapse:collapse;margin:0 0 10px}
+.bf-grid th, .bf-grid td{padding:3px 4px;text-align:center}
+.bf-grid thead th{font-size:9.5px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3)}
+.bf-grid tbody th, .bf-grid tfoot th{text-align:left;font-size:12.5px;font-weight:800;color:var(--ink-2);white-space:nowrap}
+.bf-grid tbody th .el-ic{margin-right:6px}
+.bf-grid td{width:34%}
+.bf-grid input{text-align:center;font-family:var(--serif);font-size:18px;height:40px;padding:0 4px}
+.bf-grid tfoot td{font-family:var(--serif);font-weight:700;font-size:20px;color:var(--ink);padding-top:6px;border-top:2px solid var(--edge)}
+.bf-grid tfoot th{padding-top:6px;border-top:2px solid var(--edge)}
+.btnrow.end{justify-content:flex-end}
+.bk-keyform{display:flex;gap:8px;margin:10px 0}
+.bk-keyform input{flex:1}
+#bkMerge{width:auto;flex:1;max-width:260px}
+.bk-foot{margin:4px 2px 0;font-size:11px;font-weight:700;line-height:1.45;color:var(--ink-3);text-align:center}
+#bkTip{position:absolute;left:0;top:0;z-index:6;display:none;min-width:120px;max-width:260px;padding:8px 10px 8px;border-radius:10px;
+  background:#1d2619;color:#f6efdd;box-shadow:0 8px 22px rgba(0,0,0,.36);pointer-events:none;font-size:11.5px;line-height:1.35}
+#bkTip.on{display:block}
+.tt-h{font-weight:800;color:rgba(246,239,221,.72);font-size:10.5px;margin-bottom:4px}
+.tt-r{display:flex;align-items:baseline;gap:6px;white-space:nowrap}
+.tt-r i{flex:none;width:10px;height:3px;border-radius:2px;transform:translateY(-3px)}
+.tt-r b{font-weight:800;font-size:13px;color:#fffbf1;font-variant-numeric:tabular-nums}
+.tt-r span{color:rgba(246,239,221,.78);font-weight:700;overflow:hidden;text-overflow:ellipsis}
+.tt-f{margin-top:4px;color:rgba(246,239,221,.72);font-weight:700;font-size:10.5px}
+@media (min-width:700px){
+  .bk-top{flex-wrap:nowrap;padding:14px 18px 8px}
+  .bk-rivals{order:2;flex:1 1 auto;padding-bottom:2px}
+  #bkClose{order:3;margin-left:0}
+  .bk-scroll{padding:2px 18px calc(18px + var(--safe-b))}
+  .bk-bar{position:sticky;top:-2px;z-index:3;margin:0 -18px 10px;padding:6px 18px;display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap;
+    background:var(--stock);box-shadow:0 6px 8px -8px rgba(40,28,8,.4)}
+  .bk-bar:empty{display:none}
+  .bk-tabwrap{position:static;flex:1 1 300px;max-width:430px;margin:0;padding:0;background:none}
+  .bk-tabwrap::after{display:none}
+  .bk-filters{margin:0;flex-wrap:nowrap}
+  .bk-hero{padding:16px 18px 18px}
+  .bk-two{grid-template-columns:1fr 1fr;gap:18px}
+  .el-grid{grid-template-columns:1fr 1fr}
+  .bk-body.cols{display:grid;grid-template-columns:1fr 1fr;gap:0 12px;align-items:start}
+  .bk-facts{grid-template-columns:1fr 1fr;column-gap:22px}
+  .bk-facts div:nth-child(2){border-top:none}
+  .bf-top{grid-template-columns:1.2fr 1fr 1fr}
+}
+@media (min-width:980px){ .el-grid{grid-template-columns:repeat(3,1fr)} }
+/* a phone on its side: the page is short, so the header gives its height back to the charts */
+@media (max-height:520px){
+  .bk-top{padding-top:8px;padding-bottom:4px}
+  .bk-hero{padding:9px 14px 12px}
+  .bk-vs b{font-size:36px}
+  .bk-vs .dash{font-size:24px}
+  .bk-line{margin:4px auto 6px}
+  .bk-run{margin-bottom:7px;padding:3px 10px}
+  .bk-tile{padding:5px 9px 6px}
+  .bk-tile b{font-size:17px}
+}
+@media (max-width:600px){
+  #book{padding:0}
+  .bk-sheet{width:100%;max-height:none;border:none;border-radius:0;padding-top:var(--safe-t)}
+  .bk-top{padding-left:calc(12px + var(--safe-l));padding-right:calc(12px + var(--safe-r))}
+}
+@media (max-width:520px){
+  .bk-tiles{grid-template-columns:1fr 1fr}
+  .bk-vs b{font-size:46px}
+  .tug{grid-template-columns:94px 46px 1fr 46px;column-gap:6px}
+  .six{grid-template-columns:repeat(3,1fr)}
+  .bf-top{grid-template-columns:1fr}
+}
+@media (max-height:500px) and (orientation:landscape){
+  .bk-top{padding-top:8px;padding-bottom:2px}
+  .bk-hero{padding:10px 12px 12px}
+  .bk-vs b{font-size:38px}
+}
+@media (prefers-reduced-motion:reduce){ #rr.open, #rr .pbox, #book.open, .bk-sheet, .pop{animation:none} .pop{display:none} }
 </style>
 </head>
 <body>
@@ -784,6 +1053,7 @@ button.p-last svg{width:10px;height:10px;flex:none;fill:none;stroke:var(--ink-2)
   <button id="bSettle" aria-pressed="false">Settle</button>
   <button id="bSettleAll" hidden>Settle all</button>
   <button id="bDiscard">Discard stuck</button>
+  <button id="bReroll" hidden>Reroll</button>
   <button id="bEnd" class="primary">End turn</button>
   <button id="bSum" hidden>Summary</button>
   <button id="bNew2" class="primary" hidden>New game</button>
@@ -840,6 +1110,7 @@ button.p-last svg{width:10px;height:10px;flex:none;fill:none;stroke:var(--ink-2)
   </div>
   <div class="sum-foot" id="ovFacts"></div>
   <div class="sum-actions">
+    <button id="ovBook" class="ico" aria-label="Open the scorebook" title="Scorebook"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.2 13.6V8.4M6.1 13.6V3.2M10 13.6V6.6M13.9 13.6V9.8"/></svg></button>
     <button id="ovShare"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 10V2.2M5 5l3-3 3 3M3.5 8v5.3h9V8"/></svg><span class="lbl">Share</span></button>
     <button id="ovBack" class="quiet">View table</button>
     <button id="ovNew" class="primary">New game</button>
@@ -852,6 +1123,31 @@ button.p-last svg{width:10px;height:10px;flex:none;fill:none;stroke:var(--ink-2)
   <div class="btnrow"><a id="svSave" class="btnlike" download="harmonies-3d.png">Save image</a><button id="svClose" class="primary">Done</button></div>
 </div></div>
 
+<div id="pops" aria-hidden="true"></div>
+<div id="rr" role="dialog" aria-modal="true" aria-labelledby="rrTitle"><div class="pbox">
+  <h3 id="rrTitle"></h3>
+  <p class="sub" id="rrSub"></p>
+  <div class="rr-opts" id="rrOpts"></div>
+  <div class="btnrow" id="rrBtns"></div>
+</div></div>
+<div id="book" role="dialog" aria-modal="true" aria-labelledby="bkTitle">
+  <div class="bk-sheet" id="bkSheet">
+    <header class="bk-top">
+      <h2 id="bkTitle">Scorebook</h2>
+      <div class="bk-rivals" id="bkRivals" role="tablist" aria-label="Who you played"></div>
+      <button id="bkClose" class="icon-btn" aria-label="Close the scorebook"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2.5 2.5l9 9M11.5 2.5l-9 9"/></svg></button>
+    </header>
+    <div class="bk-scroll" id="bkScroll">
+      <div id="bkNotice"></div>
+      <section class="bk-hero" id="bkHero" aria-live="polite"></section>
+      <div class="bk-bar" id="bkBar"></div>
+      <div class="bk-body" id="bkBody"></div>
+      <p class="bk-foot" id="bkSync"></p>
+    </div>
+    <div id="bkTip" role="status"></div>
+  </div>
+</div>
+
 <div id="start" role="dialog" aria-modal="true" aria-labelledby="stTitle" data-mode="main">
   <div class="sheet">
     <div class="st-brand"><h2 id="stTitle">Harmonies<small>3D</small></h2><p class="st-sub">Base game · side A</p></div>
@@ -859,6 +1155,7 @@ button.p-last svg{width:10px;height:10px;flex:none;fill:none;stroke:var(--ink-2)
       <button id="stResume" class="primary st-big" hidden><span class="st-l1">Resume game</span><span class="st-l2" id="stResumeWho"></span></button>
       <button id="stBot" class="primary st-big"><span class="st-l1">Play the bot</span><span class="st-l2">A game on this device</span></button>
       <button id="stFriend" class="st-big"><span class="st-l1">Play a friend</span><span class="st-l2">Two devices, one table</span></button>
+      <button id="stBook" class="st-big st-slim"><span class="st-l1">Scorebook</span><span class="st-l2" id="stBookSub">Every game you finish is kept here</span></button>
     </div>
     <div id="stFriendPanel" hidden>
       <label class="fld"><span>Your name</span><input id="mpName" maxlength="24" autocomplete="nickname" autocapitalize="words" spellcheck="false" placeholder="Your name"></label>
@@ -883,7 +1180,7 @@ button.p-last svg{width:10px;height:10px;flex:none;fill:none;stroke:var(--ink-2)
       </details>
       <button id="mpBack" class="quiet st-back">Back</button>
     </div>
-    <p class="foot">Harmonies 3D · v3.23 · base game, side A</p>
+    <p class="foot">Harmonies 3D · v3.25 · base game, side A</p>
   </div>
 </div>
 
@@ -902,6 +1199,7 @@ button.p-last svg{width:10px;height:10px;flex:none;fill:none;stroke:var(--ink-2)
         <button id="pLeave" class="quiet" hidden>Leave game</button>
       </div>
       <button id="pResults" class="p-last" hidden><span class="p-last-k">Last game</span><span class="p-last-v" id="pResultsV"></span><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M3.5 1.5L7 5l-3.5 3.5"/></svg></button>
+      <button id="pBook" class="p-last"><span class="p-last-k">Scorebook</span><span class="p-last-v" id="pBookV"></span><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M3.5 1.5L7 5l-3.5 3.5"/></svg></button>
     </div>
     <h3 class="group-label" id="skinLabel">Table setting</h3>
     <div class="skins" role="radiogroup" aria-labelledby="skinLabel">
@@ -911,7 +1209,7 @@ button.p-last svg{width:10px;height:10px;flex:none;fill:none;stroke:var(--ink-2)
       <button class="skin" role="radio" aria-checked="false" data-skin="studio"><span class="sw sw-studio" aria-hidden="true"></span><span class="nm">Studio</span><span class="ds">Quiet and easy on the battery</span></button>
     </div>
     <label class="check"><input type="checkbox" id="nsfwToggle"><span class="box" aria-hidden="true"></span><span class="txt"><span class="nm">NSFW</span></span></label>
-    <p class="foot">Harmonies 3D · v3.23 · base game, side A</p>
+    <p class="foot">Harmonies 3D · v3.25 · base game, side A</p>
   </div>
 </div>
 
@@ -1538,6 +1836,24 @@ window.CARD_META = {"aspect": 0.58394, "radius": 0.0484, "cubeU": 0.898, "cubeV0
 </script>
 <script>
 'use strict';
+/* v3.25 — the room server has a new home, harmonies-rooms.johns-game-night.workers.dev,
+   and it is the December server: rerolls with a friend and the scorebook on the
+   server work from the first game. A device that remembered the old address moves
+   over by itself. A room left open on the old server can still be finished there,
+   and says so; a new room goes to the new one. Everything under v3.24 below first
+   went out in this release. */
+/* v3.24 — the opening can be dealt again: before anyone moves, a Reroll button
+   asks for new animal cards, new token piles, or both; with a friend the other
+   player agrees or keeps the deal, against the bot it just happens. Every
+   finished game is written into a scorebook — the six scores for both players,
+   who went first, who won — with the charts the paper score pads grew into:
+   scores and wins over time, each element with its trend, who took what game
+   by game, fingerprints, what wins games. The 26 games from the pads are in
+   it, tabletop games can be typed in, and with the December 2026 room server
+   the book follows you across rooms and devices. On the table: the opening
+   is dealt out card by card and points lift off the piece that scored them.
+   In the cabin the hearth has a real opening at last, so the fire is seen
+   burning in it — flames, coals and sparks — at the same draw-call count. */
 /* v3.23 — playing a friend gets table talk (a legal pad by your right hand,
    in handwriting; tap it to read and write) and a big red HARASS button that
    sends a "Your Turn" — onto their screen when they are at the table, through
@@ -2138,27 +2454,67 @@ fill.position.set(ROOM, 14, 8);
 const hearth = new THREE.Group();
 hearth.position.set(0, FLOOR_Y, -ROOM + 1.4);
 const stoneMat = new THREE.MeshLambertMaterial({map: stoneTex});
-const surround = new THREE.Mesh(new THREE.BoxGeometry(14.5, 12.5, 3.4, 8, 8, 2), stoneMat);
-surround.position.y = 6.25; hearth.add(surround);
+/* v3.24: the surround is built around a real opening — five blocks instead of one slab; the stone is
+   mapped in world units further down, so the face still reads as one wall — and the fire burns inside it. */
+function stoneBlock(x0, x1, y0, y1, sx, sy){
+  const m = new THREE.Mesh(new THREE.BoxGeometry(x1 - x0, y1 - y0, 3.4, sx, sy, 2), stoneMat);
+  m.position.set((x0 + x1) / 2, (y0 + y1) / 2, 0); hearth.add(m);
+}
+stoneBlock(-7.25, -4.2, 0, 7.1, 2, 5); stoneBlock(4.2, 7.25, 0, 7.1, 2, 5);
+stoneBlock(-7.25, -4.2, 7.1, 12.5, 2, 4); stoneBlock(-4.2, 4.2, 7.1, 12.5, 5, 4); stoneBlock(4.2, 7.25, 7.1, 12.5, 2, 4);
 const chimney = new THREE.Mesh(new THREE.BoxGeometry(8.5, WALL_H - 12.5, 3.2, 4, 6, 1), stoneMat);
 chimney.position.set(0, 12.5 + (WALL_H - 12.5)/2, -0.1); hearth.add(chimney);
 const mantel = new THREE.Mesh(new THREE.BoxGeometry(15.8, 0.9, 4.2, 8, 1, 2),
   new THREE.MeshLambertMaterial({color: 0x4a2f14}));
 mantel.position.y = 12.3; hearth.add(mantel);
 /* firebox: black recess */
-const firebox = new THREE.Mesh(new THREE.BoxGeometry(8.4, 7.0, 3.0),
-  new THREE.MeshLambertMaterial({color: 0x0a0503}));
-firebox.position.set(0, 3.6, 0.6); hearth.add(firebox);
+/* v3.24: seen from inside — sooted firebrick, lit from the foot of the fire */
+function makeSootTex(){
+  const c = document.createElement('canvas'); c.width = c.height = 256;
+  const x = c.getContext('2d');
+  x.fillStyle = '#060302'; x.fillRect(0, 0, 256, 256);
+  let seed = 23; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  for(let row = 0; row < 12; row++) for(let col = -1; col < 6; col++){
+    const sh = 11 + rnd() * 9;
+    x.fillStyle = 'rgb(' + ((sh + 8) | 0) + ',' + ((sh * 0.6) | 0) + ',' + ((sh * 0.42) | 0) + ')';
+    x.fillRect(col * 48 + (row % 2 ? 24 : 0) + 1.5, row * 22 + 1.5, 45, 19);
+  }
+  const gl = x.createRadialGradient(128, 270, 6, 128, 264, 236);
+  gl.addColorStop(0, 'rgba(255,122,40,0.5)'); gl.addColorStop(0.3, 'rgba(226,84,22,0.25)');
+  gl.addColorStop(0.62, 'rgba(160,50,12,0.11)'); gl.addColorStop(1, 'rgba(120,30,6,0.03)');
+  x.fillStyle = gl; x.fillRect(0, 0, 256, 256);
+  const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding;
+  return t;
+}
+/* its back stands just clear of the wall logs, which bulge 0.63 into the room behind the stone */
+const firebox = new THREE.Mesh(new THREE.BoxGeometry(8.3, 6.75, 2.15),
+  new THREE.MeshBasicMaterial({map: makeSootTex(), side: THREE.BackSide}));
+firebox.position.set(0, 3.675, 0.225); hearth.add(firebox);
 /* glowing ember bed + logs */
-const embers = new THREE.Mesh(new THREE.BoxGeometry(6.8, 0.6, 2.4),
-  new THREE.MeshLambertMaterial({color: 0x883308, emissive: 0xff5a12, emissiveIntensity: 1.5}));
-embers.position.set(0, 0.62, 1.3); hearth.add(embers);
-const logMat = new THREE.MeshLambertMaterial({color: 0x3b2410,
-  emissive: 0x9c3406, emissiveIntensity: 0.4});
-[[-1.3, 0.30], [1.2, -0.24], [0, 0.9]].forEach(([lx, lr], li) => {
-  const lg = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.6, 5.2, 10), logMat);
+function makeEmberTex(){                             /* v3.24: a bed of coals, some spent, some white-hot */
+  const c = document.createElement('canvas'); c.width = 256; c.height = 128;
+  const x = c.getContext('2d');
+  x.fillStyle = '#5a1604'; x.fillRect(0, 0, 256, 128);
+  let seed = 41; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  for(let i = 0; i < 150; i++){
+    const cx = rnd() * 256, cy = rnd() * 128, r = 5 + rnd() * 11, hot = rnd();
+    const gr = x.createRadialGradient(cx, cy, 0, cx, cy, r);
+    if(hot < 0.3){ gr.addColorStop(0, 'rgba(20,8,4,0.85)'); gr.addColorStop(1, 'rgba(20,8,4,0)'); }
+    else { gr.addColorStop(0, hot > 0.8 ? 'rgba(255,236,170,0.95)' : 'rgba(255,170,60,0.9)');
+      gr.addColorStop(0.5, 'rgba(255,98,20,0.55)'); gr.addColorStop(1, 'rgba(255,70,10,0)'); }
+    x.fillStyle = gr; x.fillRect(cx - r, cy - r, r * 2, r * 2);
+  }
+  const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding;
+  return t;
+}
+const embers = new THREE.Mesh(new THREE.BoxGeometry(6.6, 0.6, 1.9), new THREE.MeshBasicMaterial({map: makeEmberTex()}));
+embers.position.set(0, 0.6, 0.3); hearth.add(embers);
+/* charred logs: dark against the flames, a little glow of their own */
+const logMat = new THREE.MeshLambertMaterial({color: 0x130904, emissive: 0x521803, emissiveIntensity: 0.5});
+[[-0.5, 0.22, 5.0, 0.6], [0.5, -0.2, 5.0, 1.0], [0, 0.45, 4.0, 0.75]].forEach(([lx, lr, len, lz], li) => {
+  const lg = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, len, 10), logMat);
   lg.rotation.z = Math.PI / 2; lg.rotation.y = lr;
-  lg.position.set(lx * 0.4, 1.15 + li*0.55, 1.3 + lx * 0.2);
+  lg.position.set(lx, 1.3 + li * 0.5, lz);
   hearth.add(lg);
 });
 /* flames: layered additive planes with a fire gradient */
@@ -2177,15 +2533,51 @@ function makeFlameTex(){
   return t;
 }
 const flameTex = makeFlameTex();
+/* v3.24: tongues of flame standing in the coals. Each is a strip anchored at its foot whose upper
+   rows sway, so it licks rather than pulses. Still five additive quads, as the fire always was. */
+function makeTongueTex(){
+  const W = 128, Hh = 256, c = document.createElement('canvas'); c.width = W; c.height = Hh;
+  const x = c.getContext('2d'), img = x.createImageData(W, Hh), d = img.data;
+  const ramp = [[0, 120, 18, 0], [0.14, 214, 52, 8], [0.38, 255, 122, 22], [0.66, 255, 196, 70], [0.9, 255, 232, 150], [1.01, 255, 240, 176]];
+  for(let py = 0; py < Hh; py++){
+    const v = 1 - (py + 0.5) / Hh;                                              /* 0 at the foot, 1 at the tip */
+    const wv = 0.88 * Math.pow(1 - v, 1.12) * (1 - Math.exp(-v / 0.07)) + 0.02;  /* a teardrop's half-width */
+    for(let px = 0; px < W; px++){
+      const s = Math.abs((px + 0.5) / W * 2 - 1) / wv;
+      let h = 0;
+      if(s < 1){ const b = 1 - s * s; h = b * b * Math.pow(1 - 0.5 * v, 1.3); }
+      let k = 0; while(k < ramp.length - 2 && h > ramp[k + 1][0]) k++;
+      const a = ramp[k], b2 = ramp[k + 1], t = Math.max(0, Math.min(1, (h - a[0]) / (b2[0] - a[0]))), o = (py * W + px) * 4;
+      d[o] = a[1] + (b2[1] - a[1]) * t; d[o + 1] = a[2] + (b2[2] - a[2]) * t; d[o + 2] = a[3] + (b2[3] - a[3]) * t;
+      d[o + 3] = Math.min(1, h * 1.7) * 215;
+    }
+  }
+  x.putImageData(img, 0, 0);
+  const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding;
+  return t;
+}
+const tongueTex = makeTongueTex();
 const fireMeshes = [];
-for(let f = 0; f < 5; f++){
-  const fm = new THREE.Mesh(new THREE.PlaneGeometry(4.4 - f*0.35, 6.0 - f*0.4),
-    new THREE.MeshBasicMaterial({map: flameTex, transparent: true, opacity: 0.85,
-      blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide,
-      fog: false}));
-  fm.position.set((f%2? 0.5 : -0.4)*(f*0.3), 3.6 + f*0.15, 1.3);
-  fm.rotation.y = f * Math.PI / 5;
+/* x, z, width, height, turn, strength: four rise behind the logs, one small one licks in front of them */
+[[-2.0, -0.5, 3.0, 5.8, 0.2, 1], [1.85, -0.45, 3.2, 6.2, -0.2, 1], [0.1, -0.3, 4.4, 7.4, 0, 1], [-0.75, -0.12, 2.6, 4.9, -0.15, 1], [1.05, 1.45, 1.5, 2.5, 0.1, 0.6]].forEach(([fx, fz, fw, fh, ry, fo], f) => {
+  const geo = new THREE.PlaneGeometry(fw, fh, 1, 5); geo.translate(0, fh / 2, 0);
+  const fm = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({map: tongueTex, transparent: true, opacity: 0.78 * fo,
+    blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false}));
+  fm.position.set(fx, fo < 1 ? 1.05 : 0.75, fz); fm.rotation.y = ry;
+  fm.userData.fl = {x0: Array.from(geo.attributes.position.array), h: fh, w: fw, ph: f * 1.7, o: fo};
   hearth.add(fm); fireMeshes.push(fm);
+});
+function fireTick(t){
+  fireMeshes.forEach((fm, i) => {
+    const fl = fm.userData.fl, P = fm.geometry.attributes.position, a = P.array, breathe = 1 + 0.1 * Math.sin(t / 63 + i * 1.4);
+    fm.scale.y = 1 + 0.2 * Math.sin(t / 88 + i * 2.1);
+    fm.material.opacity = fl.o * (0.66 + 0.2 * Math.sin(t / 69 + i));
+    for(let k = 0; k < a.length; k += 3){
+      const r = Math.max(0, fl.x0[k + 1] / fl.h), lift = r * Math.sqrt(r);       /* 0 at the foot, 1 at the tip */
+      a[k] = fl.x0[k] * breathe + fl.w * lift * (0.2 * Math.sin(t / 205 + r * 3.4 + fl.ph) + 0.06 * Math.sin(t / 71 + r * 6.1 + fl.ph * 2));
+    }
+    P.needsUpdate = true;
+  });
 }
 /* sparks drifting up the flue */
 const sparkGeo = new THREE.BufferGeometry();
@@ -2193,7 +2585,7 @@ const N_SPARK = 40, sparkPos = new Float32Array(N_SPARK * 3), sparkSeed = [];
 for(let i = 0; i < N_SPARK; i++){
   sparkSeed.push({x: (Math.random()-0.5)*4.5, s: 0.9 + Math.random()*1.6,
                   ph: Math.random()*7, sw: 0.4 + Math.random()*0.7});
-  sparkPos[i*3] = sparkSeed[i].x; sparkPos[i*3+1] = 1; sparkPos[i*3+2] = 1.3;
+  sparkPos[i*3] = sparkSeed[i].x; sparkPos[i*3+1] = 1; sparkPos[i*3+2] = 0.45;
 }
 sparkGeo.setAttribute('position', new THREE.BufferAttribute(sparkPos, 3));
 const sparks = new THREE.Points(sparkGeo, new THREE.PointsMaterial({
@@ -2739,7 +3131,7 @@ const cabinLive = {};                   /* animated bits, ticked by envTick() */
   pool.rotation.x = -Math.PI / 2; pool.userData.live = true; pool.renderOrder = 1;
   cabinLive.pool = pool;
   /* a warm bloom in the firebox mouth (sprite: costs one quad) */
-  cabinLive.fireGlow = envGlow(0xff9a3c, 9.5, 0.55, cabinExtras, 0, FLOOR_Y + 3.4, HZ + 2.0);
+  cabinLive.fireGlow = envGlow(0xff9a3c, 9.5, 0.22, cabinExtras, 0, FLOOR_Y + 3.4, HZ + 2.0);   /* v3.24: a haze now, the flames do the work */
 
   /* --- reading chair with a patchwork quilt, left of the fire --- */
   const quiltTex = envTex(384, 384, (x, W) => {
@@ -4273,8 +4665,9 @@ function cabinTick(t, dt, still){
     S.geo.attributes.position.needsUpdate = true;
   }
   const f = fireLight.intensity / 1.9;
-  if(cabinLive.fireGlow) cabinLive.fireGlow.material.opacity = 0.40 + 0.18 * f;
+  if(cabinLive.fireGlow) cabinLive.fireGlow.material.opacity = 0.13 + 0.09 * f;
   if(cabinLive.pool) cabinLive.pool.material.opacity = 0.22 + 0.12 * f;
+  firebox.material.color.setScalar(0.72 + 0.3 * f); embers.material.color.setScalar(0.8 + 0.22 * f);   /* v3.24: the brick and the coals flicker with it */
 }
 function feltFinish(){
   const felt = envTex(1024, 1024, (x, W) => {
@@ -4972,6 +5365,11 @@ function rebuildMarket3D(canCard){
     }
     marketGroup.add(dk);
   }
+  if(pendingDeal && pendingDeal.cards){             /* v3.24: the opening is dealt out of the deck, one card at a time */
+    const d = mktSlot(0);
+    marketFly = {from: {}, delay: {}, hide: true};
+    g.market.forEach((c, mi) => { marketFly.from[mi] = new THREE.Vector3(d.x, d.y + 0.42, d.z); marketFly.delay[mi] = 140 + mi * 125; });
+  }
   const now = performance.now();
   g.market.forEach((c, mi)=>{
     const grp = new THREE.Group();
@@ -4980,8 +5378,9 @@ function rebuildMarket3D(canCard){
     const fl = marketFly && marketFly.from[mi];
     if(fl){
       grp.userData.tgt = grp.position.clone();
-      grp.userData.fly = {from: fl.clone(), t0: now + marketFly.delay[mi], dur: 520, arc: 0.45};
+      grp.userData.fly = {from: fl.clone(), t0: now + marketFly.delay[mi], dur: 520, arc: 0.45, hide: !!marketFly.hide};
       grp.position.copy(fl);
+      if(marketFly.hide) grp.visible = false;      /* v3.24: in the deck until its turn */
       extraFlyers.push(grp);
     }
     const mats = faceMatFor(c.def);
@@ -5183,11 +5582,13 @@ function rebuildPiles3D(canDraft){
         m.rotation.y = (i*1.3 + k*0.6);
         m.castShadow = true;
         m.userData.pile = i;
-        if(i === pendingPileRefill){   /* v3.9: new tokens drop in from the bag */
+        const dealt = !!(pendingDeal && pendingDeal.tokens);     /* v3.24: the whole opening drops in, pile by pile */
+        if(i === pendingPileRefill || dealt){   /* v3.9: new tokens drop in from the bag */
           m.userData.tgt = m.position.clone();
           m.userData.fly = {from: m.position.clone().setY(m.position.y + 3.0),
-                            t0: now + 60 + k*80, arc: 0};
+                            t0: now + 60 + k*80 + (dealt ? 320 + i*135 : 0), arc: 0, hide: dealt};
           m.position.copy(m.userData.fly.from);
+          if(dealt) m.visible = false;
           extraFlyers.push(m);
         }
         pileGroup.add(m);
@@ -6402,7 +6803,7 @@ function governor(dt){
 function flying(list){ for(let i = 0; i < list.length; i++) if(list[i].userData.fly) return true; return false; }
 function loop(t){
   requestAnimationFrame(loop);
-  if(zoomOpen || ctxLost){ lastFrameT = 0; return; }       /* v3.8: idle the GL pipeline behind the zoom modal */
+  if(zoomOpen || ctxLost || BK.open){ lastFrameT = 0; return; }       /* v3.8: idle the GL pipeline behind the zoom modal (v3.24: and the scorebook) */
   const moving = !!(dropAnim || miniSwap || flying(trayMeshes) ||
                     flying(extraFlyers) || flying(settleFlyers) ||
                     recap || harassAnim || padHopT);            /* v3.23 */
@@ -6451,6 +6852,7 @@ function loop(t){
     const f = m.userData.fly;
     if(!f) return;
     const p = (t - f.t0) / (f.dur || 430);
+    if(f.hide) m.visible = p > 0;                  /* v3.24: a dealt piece appears as it leaves the deck or the bag */
     if(p >= 1 || reduceMotion){ m.position.copy(m.userData.tgt); if(f.s0 !== undefined) m.scale.setScalar(1); delete m.userData.fly; return; }
     if(p <= 0){ m.position.copy(f.from); return; }
     /* v3.17: smootherstep in/out (was ease-out only: pieces left with a jolt) */
@@ -6466,18 +6868,14 @@ function loop(t){
      v3.18: only while the cabin is the setting; each setting ticks below */
   if(!reduceMotion && curSkin === 'cabin'){
     fireLight.intensity = 1.8 + 0.45 * Math.abs(Math.sin(t / 113)) + 0.22 * Math.sin(t / 37);
-    fireMeshes.forEach((fm, i) => {
-      fm.scale.y = 1 + 0.22 * Math.sin(t / 88 + i * 2.1);
-      fm.scale.x = 1 + 0.10 * Math.sin(t / 63 + i * 1.4);
-      fm.material.opacity = 0.68 + 0.24 * Math.sin(t / 69 + i);
-    });
+    fireTick(t);                                   /* v3.24 */
     const sp = sparkGeo.attributes.position.array;
     for(let i = 0; i < N_SPARK; i++){
       const sd = sparkSeed[i];
       const life = ((t / 1000) * sd.s + sd.ph) % 6;              /* 0..6 units up */
       sp[i*3]   = sd.x + Math.sin(life * 2.2 + sd.ph) * sd.sw;
       sp[i*3+1] = 1.2 + life * 1.6;
-      sp[i*3+2] = 1.3 - life * 0.12;                              /* drift into flue */
+      sp[i*3+2] = 0.45 - life * 0.1;                              /* drift into flue */
     }
     sparkGeo.attributes.position.needsUpdate = true;
     /* v3.15: dust drifts on slow lissajous paths */
@@ -6616,6 +7014,7 @@ function updateUI(){
   if(!settleMode && $('settlePick').classList.contains('open')) closeSettlePick();
   poke();
   const s = g.scores();
+  fxScores(s);                                    /* v3.24: points lift off the move that scored them */
   $('scYou').textContent = s[HUMAN].Total;
   $('scBot').textContent = s[BOT].Total;
   envScoreboard(s[HUMAN].Total, s[BOT].Total);    /* v3.18: the Grand final screen */
@@ -6706,6 +7105,7 @@ function updateUI(){
   pendingBotTake = null;
   preloadUpcoming();
   syncMpProps(); liftReHide();  /* v3.23 */
+  rrSyncUI(); pendingDeal = null;  /* v3.24 */
 }
 
 /* ---- actions ---- */
@@ -6725,6 +7125,7 @@ function doDraft(i){
 function onHexTap(hex){
   if(!myTurnLive() || g.phase!=='place' || !g.tray.length) return;
   if(!legalNow().includes(hex)) return;
+  FX.at = hex;                                    /* v3.24 */
   snapshot();
   guarded(()=>{ g.place(selTray, hex); if(selTray >= g.tray.length) selTray = 0;
     dropAnim = {hex, start: performance.now()}; });
@@ -6767,6 +7168,7 @@ function onSettleTap(hex){
   else openSettlePick(hex, cand);
 }
 function doSettleOne(hex, k){
+  FX.at = hex;                                    /* v3.24 */
   snapshot();
   guarded(()=>{
     let r = null;
@@ -6858,6 +7260,7 @@ function botMove(){
 $('bUndo').onclick = ()=>{
   if(!undoStack.length) return;
   g = H.Game.deserialize(undoStack.pop());
+  FX.quiet = true;                                /* v3.24: taking a move back pops nothing */
   settleMode = false; closeSettlePick();          /* v3.20 */
   viewPlayer = HUMAN; rebuild(); updateUI();
   mpAfterLocal();                                 /* v3.21 */
@@ -7393,7 +7796,7 @@ async function buildShareImage(D){
   const foot = [D.date.toLocaleDateString(undefined, {year: 'numeric', month: 'short', day: 'numeric'}), 'played ' + fmtTime(D.ms)];
   if(D.seed !== undefined) foot.push('seed ' + D.seed);
   x.fillText(foot.join(' · '), W / 2, y);
-  x.font = '600 20px ' + sans; x.fillText('Harmonies 3D · v3.23 · base game, side A', W / 2, y + 32);
+  x.font = '600 20px ' + sans; x.fillText('Harmonies 3D · v3.25 · base game, side A', W / 2, y + 32);
   /* trim: the frame and paper go underneath what was drawn */
   const outH = Math.min(Hh, Math.ceil(y + 76));
   const out = document.createElement('canvas'); out.width = W; out.height = outH;
@@ -7448,6 +7851,7 @@ $('bNew2').addEventListener('click', () => { if(MP.on){ mpRematch(); return; } n
 function showOver(){
   gameClock.end = Date.now();
   recordResult();                                 /* v3.23: kept, on this device */
+  bookRecordLive();                               /* v3.24: and written into the scorebook */
   setDock(false);
   updateUI();
   openSummary(lastResult, 'live');
@@ -7466,12 +7870,15 @@ function resetTable(game, seed, keepSum){
   pendingPileRefill = pendingCardTake = pendingBotTake = pendingMiniDrop = pendingSettle = marketFly = null;
   miniSwap = dropAnim = null;
   gameSeed = seed; gameClock = {start: Date.now(), end: 0, paused: 0, pausedAt: 0};   /* v3.19 */
+  rrReset(); FX.serial++;                         /* v3.24: a new table: no reroll pending, no points to pop */
   /* v3.23: the results stay up if a friend's rematch arrives while you read them */
   const keep = !!keepSum && $('over').classList.contains('open');
   if(!keep) closeSummary();
   $('shareView').classList.remove('open');
   if(LIFT.on) liftFinish();
   clearRecap(); oppSnap = g.turn === BOT ? snapOpp(g) : null;
+  /* v3.24: a new opening is dealt out when the table is in view */
+  if(dealOK && !reduceMotion && !document.hidden && rrFresh(g) && !$('start').classList.contains('open')) pendingDeal = {cards: true, tokens: true};
   rebuild(); updateUI();
   if(keep){ sumMode = 'rematch'; summaryChrome(); }
 }
@@ -7491,8 +7898,14 @@ const MP_PROTO = 1;
 /* both devices must agree on this to share a room; it names the rules engine and
    the state format, so a cosmetic update (v3.22, …) leaves running rooms alone */
 const MP_COMPAT = 'mp1-engine2.3';
-const MP_DEFAULT_SERVER = 'https://harmonies-rooms.johns-games.workers.dev';   /* v3.22: your Cloudflare room server */
+const MP_DEFAULT_SERVER = 'https://harmonies-rooms.johns-game-night.workers.dev';   /* v3.25: the room server's new home */
+/* where it lived through v3.23. That copy still runs the November server and cannot be updated, so a
+   device that remembered its address is moved to the new one, and the scorebook never goes there. */
+const MP_OLD_SERVERS = ['https://harmonies-rooms.johns-games.workers.dev'];
+const mpBare = s => String(s || '').trim().toLowerCase().replace(/^[a-z][a-z0-9+.-]*:\/\//, '').replace(/\/+$/, '');
+const mpOldServer = s => { const b = mpBare(s); return !!b && MP_OLD_SERVERS.some(o => mpBare(o) === b); };
 const MP_KEY = 'h3d.mp';
+const MP_CAPS = ['reroll', 'finals'];              /* v3.24: what this copy understands beyond moves */
 var MP = {                             /* var: the arena's score screen can draw before this runs */
   on: false, joining: '', conn: 'off',     /* conn: off | connecting | online | offline */
   ws: null, server: '', room: '', token: '', seat: 0,
@@ -7521,7 +7934,7 @@ function mpSave(){
   if(!MP.on || !MP.token) return;
   lsSet(MP_KEY, JSON.stringify({server: MP.server, room: MP.room, token: MP.token, seat: MP.seat,
     me: MP.me, opp: MP.opp, v: MP.v, synced: MP.synced, local: g ? g.serialize() : '',
-    chat: CHAT.log.slice(-60), unread: CHAT.unread, caps: MP.caps || []}));     /* v3.23 */
+    chat: CHAT.log.slice(-60), unread: CHAT.unread, caps: MP.caps || [], fin: MP.fin || 0}));     /* v3.23; v3.24: fin */
 }
 function mpSaved(){
   try { const s = JSON.parse(lsGet(MP_KEY) || 'null'); return s && s.room && s.token && s.server ? s : null; }
@@ -7552,7 +7965,7 @@ function mpConnect(){
   MP.ws = ws; mpSetConn('connecting');
   ws.onopen = () => {
     if(MP.ws !== ws) return;
-    const hello = {t: 'hello', proto: MP_PROTO, build: MP_COMPAT, name: MP.me};
+    const hello = {t: 'hello', proto: MP_PROTO, build: MP_COMPAT, name: MP.me, caps: MP_CAPS, fin: MP.fin || 0};   /* v3.24 */
     if(MP.token) hello.token = MP.token;
     else if(MP.creating) hello.create = {state: mpFlip(MP.creating)};
     ws.send(JSON.stringify(hello));
@@ -7605,6 +8018,7 @@ function mpOnMessage(raw){
   else if(m.t === 'state') mpRemote(m);
   else if(m.t === 'ack'){
     MP.v = m.v; MP.synced = MP.inflight || MP.synced; MP.inflight = null; mpSave(); mpFlush();
+    if(m.fin) bookStamp(m.fin);                   /* v3.24: our move ended the game; the room's clock dates it */
   }
   else if(m.t === 'sync') mpSync(m);
   else if(m.t === 'peer') mpPeer(m);
@@ -7612,6 +8026,7 @@ function mpOnMessage(raw){
   else if(m.t === 'chat') mpChat(m);              /* v3.23 */
   else if(m.t === 'nudge') mpNudge(m);
   else if(m.t === 'nudged') mpNudged(m);
+  else if(m.t === 'reroll') mpReroll(m);          /* v3.24 */
 }
 function mpWelcome(m){
   const entering = !MP.on;
@@ -7624,6 +8039,7 @@ function mpWelcome(m){
   MP.on = true; MP.joining = ''; MP.creating = null; MP.retry = 0; MP.pongDue = 0;
   document.body.classList.add('mp');
   mpHeartbeat();
+  if(Array.isArray(m.finals)) m.finals.forEach(bookFromFinal);   /* v3.24: games that ended while this device was away */
   const server = mpCanon(mpFlip(m.state));
   /* our last push landed but its ack was lost with the connection */
   if(!entering && m.v === MP.v + 1 && MP.lastSent === server){ MP.v = m.v; MP.synced = server; }
@@ -7642,6 +8058,11 @@ function mpWelcome(m){
   }
   /* v3.23: notes and nudges, if this room server carries them */
   MP.caps = Array.isArray(m.caps) ? m.caps.slice() : []; MP.capsKnown = true;
+  rrWelcome(m);                                   /* v3.24: a reroll request that was waiting */
+  if(mpOldServer(MP.server) && !MP.oldTold){      /* v3.25: a room that was left open on the old server */
+    MP.oldTold = true;
+    setTimeout(() => { if(MP.on && mpOldServer(MP.server)) toast('This room is on the old server. Host a new room for rerolls and a scorebook that follows you.'); }, 1600);
+  }
   if(Array.isArray(m.chat)) chatMerge(m.chat); else chatChanged();
   chatFlush();
   if(m.nudges > 0) setTimeout(() => { if(MP.on && g && g.turn === HUMAN && !g.gameOver)
@@ -7661,7 +8082,10 @@ function mpRemote(m){
     mpAdopt(mpCanon(mpFlip(m.state)), 'rematch', !mine);
     return;
   }
+  if(m.ev && m.ev.type === 'reroll'){ mpRerolled(m); return; }     /* v3.24: the opening was dealt again */
+  MP.finNow = m.fin || 0;                         /* v3.24: set when this move ended the game */
   mpAdopt(mpCanon(mpFlip(m.state)), 'move');
+  MP.finNow = 0;
 }
 function mpSync(m){
   const why = m.why;
@@ -7836,13 +8260,14 @@ function mpBegin(o){
   if(MP.on) mpStop(true);
   Object.assign(MP, {server: o.server, me: o.me, room: o.room, token: '', seat: 0, opp: '',
     oppJoined: false, oppOnline: false, v: 0, synced: '', inflight: null, outbox: null, lastSent: '',
-    creating: o.creating || null, joining: o.joining, retry: 0, rematching: false, caps: [], capsKnown: false});
+    creating: o.creating || null, joining: o.joining, retry: 0, rematching: false, caps: [], capsKnown: false, fin: 0, finNow: 0});
   chatReset();                                    /* v3.23: a new room, a clean pad */
   mpFail('', false);
   mpConnect();
 }
 function mpHost(){
   const r = mpReady(); if(!r) return;
+  if(mpOldServer(r.server)){ r.server = MP_DEFAULT_SERVER; $('mpServer').value = r.server; lsSet('h3d.mp.server', r.server); }   /* v3.25: a new room never opens on the old server */
   const ng = new H.Game({names: [r.me, 'Friend']});
   if(Math.random() < 0.5) ng.turn = 1;    /* who starts is a coin toss */
   mpMsg('Opening a room…', true);
@@ -7860,7 +8285,7 @@ function mpResume(s){
   Object.assign(MP, {server: s.server, me: s.me || '', room: s.room, token: s.token, seat: s.seat === 1 ? 1 : 0,
     opp: s.opp || '', oppJoined: !!s.opp, oppOnline: false, v: s.v || 0, synced: s.synced || '',
     inflight: null, outbox: null, lastSent: '', creating: null, joining: '', retry: 0, rematching: false,
-    caps: Array.isArray(s.caps) ? s.caps : [], capsKnown: false});
+    caps: Array.isArray(s.caps) ? s.caps : [], capsKnown: false, fin: s.fin || 0, finNow: 0});
   /* v3.23: the pad as it was, until the room hands over its copy */
   CHAT.log = Array.isArray(s.chat) ? s.chat.filter(x => x && typeof x.text === 'string') : [];
   CHAT.unread = s.unread || 0; CHAT.outbox = CHAT.log.filter(x => x.pending).map(x => x.id); padDirty = true;
@@ -7880,6 +8305,7 @@ function mpStop(keepSaved){
   if(!keepSaved) lsSet(MP_KEY, null);
   MP.inflight = MP.outbox = null;
   MP.caps = []; MP.capsKnown = false;             /* v3.23 */
+  RR.out = RR.inc = null; rrClose();              /* v3.24 */
   closeChatNow(); chatReset();
   document.body.classList.remove('mp');
   $('ovNew').disabled = $('bNew2').disabled = false;
@@ -7956,6 +8382,7 @@ function mpSyncPause(){
   $('pFriend').hidden = MP.on;
   $('pInvite').hidden = $('pLeave').hidden = !MP.on;
   $('pResults').hidden = !lastResult;             /* v3.23 */
+  bookMenus();                                    /* v3.24 */
   if(lastResult){ try { const D = summaryData(lastResult), a = D.players[0].sc.Total, b = D.players[1].sc.Total;
     $('pResultsV').textContent = (D.w === HUMAN ? 'Won ' : D.w === BOT ? 'Lost ' : 'Drew ') + a + '–' + b + ' v ' + D.opp + ' · ' + fmtDay(D.date); } catch(_e){} }
 }
@@ -7979,7 +8406,11 @@ function openStart(mode){
   }, 0);
   poke();
 }
-function closeStart(){ $('start').classList.remove('open'); poke(); }
+function closeStart(){
+  const was = $('start').classList.contains('open');
+  $('start').classList.remove('open'); poke();
+  if(was && dealOK && rrFresh()) dealIn(true, true);          /* v3.24: sit down, and the opening is dealt */
+}
 function mpSyncStart(){
   const st = $('start'); if(!st) return;
   const mode = st.dataset.mode || 'main';
@@ -8033,6 +8464,7 @@ async function mpDetectServer(){
 }
 function mpBoot(){
   $('mpName').value = lsGet('h3d.mp.name') || '';
+  if(mpOldServer(lsGet('h3d.mp.server'))) lsSet('h3d.mp.server', null);     /* v3.25: what this device remembered was the old server */
   $('mpServer').value = lsGet('h3d.mp.server') || MP_DEFAULT_SERVER;
   mpDetectServer();
   const link = mpParseLink();
@@ -8348,6 +8780,8 @@ pauseEl.querySelector('.skins').addEventListener('keydown', e => {          /* a
 $('nsfwToggle').addEventListener('change', e => setVices(e.target.checked));
 document.addEventListener('keydown', e => {
   if(e.key !== 'Escape') return;
+  if(RR.sheet){ if(!RR.busy) rrClose(); return; }            /* v3.24 */
+  if(BK.open){ bookClose(); return; }
   if($('start').classList.contains('open')) return;          /* v3.21: the start menu has no Esc */
   if($('settlePick').classList.contains('open')){ closeSettlePick(); return; }   /* v3.20 */
   if(LIFT.on){ liftClose(); return; }                        /* v3.23 */
@@ -8368,8 +8802,1484 @@ $('bagchip').addEventListener('keydown', e => {
   if(nsfw) setVices(true);
 })();
 
+/* ============ v3.24: the scorebook — every finished game, kept ============
+   What began on paper score pads: each game's six scores for both players
+   (trees, mountains, fields, buildings, water, animals), who went first and
+   who won. Games against the bot and against a friend are written down as they
+   end; games played at the real table can be typed in. The book lives on this
+   device and, when the room server keeps scorebooks (December 2026 on), under
+   a long random key on the server too, so a rivalry carries across room codes
+   and from phone to tablet. A rival is whoever goes by the same name: the
+   friend in any room, the bot, or the name on a tabletop game. */
+const EL = ['Trees', 'Mountains', 'Fields', 'Buildings', 'Water', 'Animals'];     /* the score pad's order */
+const EL_C = {Trees: '#88ad38', Mountains: '#6f7884', Fields: '#f0a92a', Buildings: '#cc2e35', Water: '#2786b8', Animals: '#e8771c'};
+/* The paper scorecards: 26 games over 8 nights, B v J (spring–summer 2026),
+   transcribed from the photographed pads; every card checks to its written total. */
+const PAPER = {"nights":[2,4,2,4,3,3,4,4],"first":"JBJBJBJBJBJBJBJBJBJBJBJBJB","B":[[9,14,5,5,8,45],[7,6,5,5,8,49],[11,10,15,10,2,45],[10,0,10,5,8,35],[7,7,10,0,11,37],[11,21,10,10,5,28],[5,17,10,15,8,41],[14,0,10,5,2,58],[10,2,10,10,15,24],[10,14,10,10,15,36],[16,12,5,5,11,40],[14,10,10,0,11,31],[9,4,5,15,15,33],[23,13,15,0,20,61],[10,19,5,0,23,48],[11,9,5,20,15,32],[8,4,10,25,8,17],[8,10,10,10,11,40],[4,7,10,5,11,36],[11,14,15,10,15,44],[16,0,10,15,2,39],[12,14,10,15,15,36],[11,9,15,15,0,38],[8,18,10,0,8,37],[16,15,5,5,8,45],[15,0,5,15,8,23]],"J":[[7,11,5,5,8,31],[13,0,10,15,15,38],[19,8,5,0,11,46],[6,7,8,0,16,38],[10,8,15,15,0,32],[22,4,5,0,11,28],[25,0,10,10,15,34],[17,8,0,5,23,39],[6,16,10,10,11,40],[15,8,5,20,0,51],[3,8,5,10,23,32],[10,0,5,5,15,59],[17,11,5,10,2,32],[17,8,10,20,2,48],[10,0,10,25,15,37],[21,8,15,15,11,43],[4,11,5,10,19,31],[9,0,5,10,8,39],[24,6,5,5,8,19],[9,5,5,10,11,57],[15,9,10,0,5,59],[9,11,5,10,15,50],[21,0,10,15,15,40],[3,0,15,20,11,34],[6,0,15,35,8,12],[4,14,10,5,19,36]]};
+const BOOK_LS = 'h3d.book';
+const BOOK = {v: 1, key: '', srv: '', rev: 0, games: [], del: [], set: {u: 0, v: {}}, dirty: [], delq: [], setq: false, at: 0, loaded: false, fresh: false};
+const BSYNC = {state: 'idle', busy: false, again: false, timer: 0, caps: {}};
+const sum6 = a => a[0] + a[1] + a[2] + a[3] + a[4] + a[5];
+
+function bookKeyNew(){
+  const ch = 'abcdefghjkmnpqrstuvwxyz23456789', a = new Uint32Array(20);
+  try { crypto.getRandomValues(a); } catch(_e){ for(let i = 0; i < 20; i++) a[i] = Math.random() * 4294967296; }
+  return Array.from(a, n => ch[n % ch.length]).join('');
+}
+function bookKeyOK(k){ return /^[a-z0-9]{16,40}$/.test(k); }
+/* Keeping the book on the device. Nothing is written until there is something to keep, and every write
+   first folds in what is stored: another tab of the game may have written a game since this one loaded
+   the book, and the last writer must not drop it. */
+function bookFold(s, keepKey){
+  if(!s || s.v !== 1 || !Array.isArray(s.games)) return false;
+  let changed = false;
+  if(bookKeyOK(s.key) && s.key !== BOOK.key && !keepKey){
+    /* the stored book goes by another key (this tab began before it was there, or another tab joined a book):
+       its key is the one to keep, and what only this tab holds gets sent to it */
+    BOOK.key = s.key; BOOK.srv = s.srv || ''; BOOK.rev = s.rev || 0; BOOK.delq = []; BOOK.setq = BOOK.set.u > 0;
+    BOOK.dirty = BOOK.games.map(r => r.id); changed = true;
+  } else if(s.key === BOOK.key && (s.srv || '') === BOOK.srv && s.rev > BOOK.rev) BOOK.rev = s.rev;
+  /* only what is new to this tab comes in, and it keeps the other tab's note of whether the server has it yet;
+     what this tab already holds keeps this tab's own note (it may have been sent since the copy in storage was written) */
+  const gone = new Set(BOOK.del), unsent = new Set(Array.isArray(s.dirty) ? s.dirty : []), undeleted = new Set(Array.isArray(s.delq) ? s.delq : []);
+  (Array.isArray(s.del) ? s.del : []).forEach(id => {
+    if(typeof id !== 'string' || gone.has(id)) return;
+    gone.add(id); BOOK.del.push(id); if(undeleted.has(id)) BOOK.delq.push(id);
+    const i = BOOK.games.findIndex(r => r.id === id);
+    if(i >= 0){ BOOK.games.splice(i, 1); BOOK.dirty = BOOK.dirty.filter(x => x !== id); changed = true; }
+  });
+  const have = new Set(BOOK.games.map(r => r.id));
+  s.games.forEach(r => {
+    if(!r || typeof r.id !== 'string' || !Array.isArray(r.a) || !Array.isArray(r.b) || have.has(r.id) || gone.has(r.id)) return;
+    BOOK.games.push(r); have.add(r.id); changed = true;
+    if(unsent.has(r.id) && BOOK.dirty.indexOf(r.id) < 0) BOOK.dirty.push(r.id);
+  });
+  if(s.set && s.set.v && s.set.u > BOOK.set.u){ BOOK.set = {u: s.set.u, v: s.set.v}; BOOK.setq = !!s.setq; changed = true; }
+  if(s.at > BOOK.at) BOOK.at = s.at;
+  return changed;
+}
+function bookLoad(){
+  let s = null;
+  try { s = JSON.parse(lsGet(BOOK_LS) || 'null'); } catch(_e){}
+  if(s && s.v === 1 && Array.isArray(s.games) && bookKeyOK(s.key)){
+    BOOK.key = s.key; BOOK.srv = s.srv || ''; BOOK.rev = s.rev || 0;
+    BOOK.games = s.games.filter(r => r && typeof r.id === 'string' && Array.isArray(r.a) && Array.isArray(r.b));
+    BOOK.del = Array.isArray(s.del) ? s.del.filter(id => typeof id === 'string') : [];
+    BOOK.set = s.set && s.set.v ? s.set : {u: 0, v: {}};
+    BOOK.dirty = Array.isArray(s.dirty) ? s.dirty : []; BOOK.delq = Array.isArray(s.delq) ? s.delq : [];
+    BOOK.setq = !!s.setq; BOOK.at = s.at || 0; BOOK.fresh = false;
+  } else if(!BOOK.key){ BOOK.key = bookKeyNew(); BOOK.fresh = true; }      /* a new book: kept in mind until it holds something */
+  BOOK.loaded = true;
+}
+function bookStore(keepKey){
+  if(!BOOK.loaded) bookLoad();
+  try { bookFold(JSON.parse(lsGet(BOOK_LS) || 'null'), keepKey); } catch(_e){}
+  const pack = () => JSON.stringify({v: 1, key: BOOK.key, srv: BOOK.srv, rev: BOOK.rev, games: BOOK.games, del: BOOK.del.slice(-4000),
+    set: BOOK.set, dirty: BOOK.dirty, delq: BOOK.delq, setq: BOOK.setq, at: BOOK.at});
+  try { localStorage.setItem(BOOK_LS, pack()); BOOK.fresh = false; return true; } catch(_e){}
+  /* out of room on this device: older games keep their scores and lose the card lists */
+  BOOK.games.slice(0, Math.max(0, BOOK.games.length - 40)).forEach(r => { delete r.ca; delete r.cb; });
+  try { localStorage.setItem(BOOK_LS, pack()); BOOK.fresh = false; return true; } catch(_e){ return false; }
+}
+function bookSetting(k){ return BOOK.set.v ? BOOK.set.v[k] : undefined; }
+function bookSet(patch){
+  BOOK.set = {u: Date.now(), v: Object.assign({}, BOOK.set.v, patch)};
+  BOOK.setq = true; bookStore(); bookSyncSoon(1200);
+}
+
+/* the paper games are read straight from the built-in sheet, from whichever side you sat */
+function paperGames(){
+  const me = bookSetting('paper');
+  if(!PAPER || (me !== 'B' && me !== 'J')) return [];
+  const opp = me === 'B' ? 'J' : 'B', out = [];
+  let q = 0;
+  PAPER.nights.forEach((cnt, ni) => { for(let k = 0; k < cnt; k++, q++){
+    const a = PAPER[me][q], b = PAPER[opp][q], ta = sum6(a), tb = sum6(b);
+    out.push({id: 'p' + String(q + 1).padStart(2, '0'), t: 0, q: q + 1, nt: ni + 1, k: 'table', paper: true, o: opp, me,
+      a: a.slice(), b: b.slice(), f: PAPER.first[q] === me ? 0 : 1, w: ta > tb ? 0 : tb > ta ? 1 : -1});
+  } });
+  return out;
+}
+function bookGames(){ return paperGames().concat(BOOK.games); }
+function bookHas(id){ return BOOK.games.some(r => r.id === id); }
+function bookAdd(rec){
+  if(!rec || !rec.id || BOOK.del.indexOf(rec.id) >= 0) return false;
+  const old = BOOK.games.find(r => r.id === rec.id);
+  if(old){
+    /* seen again with the room's own clock: take its time while the game is still only here */
+    if(rec.stamped && !old.stamped && BOOK.dirty.indexOf(old.id) >= 0){ old.t = rec.t; old.stamped = 1; bookStore(); }
+    return false;
+  }
+  BOOK.games.push(rec); BOOK.dirty.push(rec.id);
+  bookStore(); bookSyncSoon(3000); bookChanged();
+  return true;
+}
+function bookRemove(id){
+  const i = BOOK.games.findIndex(r => r.id === id);
+  if(i < 0) return false;
+  BOOK.games.splice(i, 1);
+  BOOK.del.push(id); BOOK.delq.push(id);
+  BOOK.dirty = BOOK.dirty.filter(x => x !== id);
+  bookStore(); bookSyncSoon(1200); bookChanged();
+  return true;
+}
+
+/* ---- writing a finished game down ---- */
+function hash36(str){                                   /* two 32-bit FNV-1a passes: an id, not a secret */
+  let a = 0x811c9dc5, b = 0x01000193 ^ 0x9e3779b9;
+  for(let i = 0; i < str.length; i++){
+    const c = str.charCodeAt(i);
+    a ^= c; a = Math.imul(a, 0x01000193);
+    b ^= c + i; b = Math.imul(b, 0x85ebca6b); b ^= b >>> 13;
+  }
+  return (a >>> 0).toString(36).padStart(7, '0') + (b >>> 0).toString(36).padStart(7, '0');
+}
+/* the same finished table gives the same id on both players' devices */
+function finalKey(abs){
+  const pl = P => [P.bd, Object.keys(P.cubes).map(Number).sort((x, y) => x - y),
+    P.hand.concat(P.completed).map(c => [H.CARD_DEFS.indexOf(c.def), c.placed])];
+  return JSON.stringify([pl(abs.players[0]), pl(abs.players[1]), abs.central, abs.market.map(c => H.CARD_DEFS.indexOf(c.def)), abs.deck.length, abs.bag]);
+}
+/* game: a finished game with you in seat 0; abs: the same game in the room's own seats (or the game itself) */
+function bookNote(game, abs, o){
+  if(!game || !game.gameOver) return false;
+  const s = game.scores(), six = sc => EL.map(k => sc[k]);
+  const ext = pi => { const P = game.players[pi], st = boardStats(P);
+    return [s[pi].Cubes, P.hand.length + P.completed.length, P.completed.length, st.tokens, st.river, st.fieldGroups, st.tallTrees, st.peaks, st.bldg]; };
+  const cds = pi => { const P = game.players[pi]; return P.completed.concat(P.hand).map(c => [H.CARD_DEFS.indexOf(c.def), c.placed]); };
+  const rec = {id: (o.k === 'room' ? 'r' : 's') + hash36(finalKey(abs || game) + (o.k === 'room' ? '' : '|' + (o.seed === undefined ? '' : o.seed))),
+    t: o.t || Date.now(), k: o.k, o: String(o.opp || (o.k === 'solo' ? 'Bot' : 'Friend')).slice(0, 24), me: String(o.me || 'You').slice(0, 24),
+    a: six(s[0]), b: six(s[1]), f: 1 - game.turn, w: game.winner(), n: game.turnCount[0],
+    xa: ext(0), xb: ext(1), ca: cds(0), cb: cds(1)};
+  if(o.room) rec.room = o.room;
+  if(o.seed !== undefined && o.seed !== null) rec.seed = o.seed;
+  if(o.ms) rec.ms = Math.round(o.ms / 1000) * 1000;
+  if(o.rr) rec.rr = o.rr;
+  if(o.stamped) rec.stamped = 1;
+  return bookAdd(rec);
+}
+/* the game on the table has ended (or was found ended on coming back) */
+function bookRecordLive(){
+  if(!g || !g.gameOver) return;
+  const mp = !!(MP && MP.on);
+  try {
+    if(mp){
+      const fin = MP.finNow || 0; MP.finNow = 0;
+      const abs = MP.seat === 1 ? H.Game.deserialize(mpFlip(g.serialize())) : g;
+      bookNote(g, abs, {t: fin || Date.now(), stamped: !!fin, k: 'room', room: MP.room, opp: MP.opp || 'Friend', me: MP.me || 'You',
+        ms: playMs(), rr: RR.count});
+      if(fin) mpFinSeen(fin);
+    } else bookNote(g, g, {k: 'solo', opp: 'Bot', me: 'You', seed: gameSeed, ms: playMs(), rr: RR.count});
+  } catch(_e){}
+}
+/* a result the room kept for us: a game that ended while this device was away */
+function bookFromFinal(f){
+  if(!f || typeof f.state !== 'string' || !MP || !MP.on) return;
+  try {
+    const abs = H.Game.deserialize(f.state), mine = H.Game.deserialize(mpFlip(f.state));
+    if(!abs.gameOver) return;
+    bookNote(mine, abs, {t: f.ts, stamped: true, k: 'room', room: MP.room, opp: MP.opp || 'Friend', me: MP.me || 'You'});
+    mpFinSeen(f.ts);
+  } catch(_e){}
+}
+/* our own last move ended the game: the room's stamp arrives with the ack */
+function bookStamp(fin){
+  if(!fin || !g || !g.gameOver || !MP.on) return;
+  try {
+    const abs = MP.seat === 1 ? H.Game.deserialize(mpFlip(g.serialize())) : g;
+    const id = 'r' + hash36(finalKey(abs)), r = BOOK.games.find(x => x.id === id);
+    if(r && !r.stamped && BOOK.dirty.indexOf(id) >= 0){ r.t = fin; r.stamped = 1; bookStore(); }
+  } catch(_e){}
+  mpFinSeen(fin);
+}
+function mpFinSeen(ts){ if(ts > (MP.fin || 0)){ MP.fin = ts; mpSave(); } }
+
+/* ---- keeping the book on the room server too ---- */
+function bookServer(){
+  let s = (MP && MP.on && MP.server) || ($('mpServer') && $('mpServer').value) || MP_DEFAULT_SERVER;
+  s = String(s || '').trim().replace(/\/+$/, '');
+  if(!s) return '';
+  if(!/^[a-z][a-z0-9+.-]*:\/\//i.test(s)) s = 'https://' + s;
+  s = s.replace(/^ws(s?):\/\//i, 'http$1://');
+  return mpOldServer(s) ? MP_DEFAULT_SERVER : s;        /* v3.25: the old server keeps no scorebooks; the book lives on the new one */
+}
+function bookSyncState(st){ BSYNC.state = st; bookSyncShown(); }
+function bookSyncSoon(ms){ clearTimeout(BSYNC.timer); BSYNC.timer = setTimeout(bookSync, ms === undefined ? 2500 : ms); }
+async function bookCaps(server){                        /* does this room server keep scorebooks? */
+  const c = BSYNC.caps[server];
+  if(c && Date.now() - c.at < 600000) return c.ok;
+  try {
+    const r = await fetch(server + '/health', {cache: 'no-store'});
+    const j = r.ok ? await r.json() : null;
+    if(!j || !j.harmoniesRooms) return null;
+    const ok = Array.isArray(j.caps) && j.caps.indexOf('book') >= 0;
+    BSYNC.caps[server] = {ok, at: Date.now()};
+    return ok;
+  } catch(_e){ return null; }
+}
+function bookMerge(resp){
+  let changed = false;
+  const gone = new Set(BOOK.del);
+  (Array.isArray(resp.del) ? resp.del : []).forEach(id => {
+    if(!gone.has(id)){ gone.add(id); BOOK.del.push(id); }
+    const i = BOOK.games.findIndex(r => r.id === id);
+    if(i >= 0){ BOOK.games.splice(i, 1); changed = true; }
+  });
+  const have = new Set(BOOK.games.map(r => r.id));
+  (Array.isArray(resp.games) ? resp.games : []).forEach(r => {
+    if(!r || typeof r.id !== 'string' || !Array.isArray(r.a) || !Array.isArray(r.b) || have.has(r.id) || gone.has(r.id)) return;
+    BOOK.games.push(r); have.add(r.id); changed = true;
+  });
+  if(resp.set && resp.set.v && resp.set.u > BOOK.set.u){ BOOK.set = {u: resp.set.u, v: resp.set.v}; BOOK.setq = false; changed = true; }
+  return changed;
+}
+async function bookSync(){
+  clearTimeout(BSYNC.timer);
+  if(BSYNC.busy){ BSYNC.again = true; return; }
+  const server = bookServer();
+  if(!server || !BOOK.key || (location.protocol === 'https:' && /^http:/i.test(server))){ bookSyncState('local'); return; }
+  BSYNC.busy = true; bookSyncState('busy');
+  let changed = false;
+  try {
+    const ok = await bookCaps(server);
+    if(ok === null){ bookSyncState('off'); return; }
+    if(!ok){ bookSyncState('old'); return; }
+    let rev = BOOK.srv === server ? BOOK.rev : -1, queue = BOOK.dirty.slice(), first = true;
+    const sentDel = BOOK.delq.slice(), sentSet = BOOK.setq ? BOOK.set.u : 0;
+    for(let round = 0; round < 40 && (first || queue.length); round++){
+      const ids = queue.splice(0, 120);
+      const body = {rev, add: BOOK.games.filter(r => ids.indexOf(r.id) >= 0)};
+      if(first){ if(sentDel.length) body.del = sentDel; if(sentSet) body.set = BOOK.set; }
+      const r = await fetch(server + '/book/' + BOOK.key, {method: 'POST', headers: {'content-type': 'text/plain'}, body: JSON.stringify(body)});
+      if(!r.ok) throw new Error('book ' + r.status);
+      const j = await r.json();
+      if(first){                                    /* anything queued while we waited stays queued */
+        BOOK.delq = BOOK.delq.filter(id => sentDel.indexOf(id) < 0);
+        if(sentSet && BOOK.set.u === sentSet) BOOK.setq = false;
+      }
+      BOOK.dirty = BOOK.dirty.filter(id => ids.indexOf(id) < 0);
+      if(j.games){
+        /* the whole book came back: take what is new, and send what the server lacks */
+        const there = new Set(j.games.map(x => x && x.id));
+        if(bookMerge(j)) changed = true;
+        BOOK.games.forEach(x => { if(!there.has(x.id) && queue.indexOf(x.id) < 0 && ids.indexOf(x.id) < 0) queue.push(x.id); });
+        if(j.full) queue.length = 0;
+      } else if(j.set && bookMerge({set: j.set})) changed = true;
+      rev = j.rev; first = false;
+      BOOK.rev = rev; BOOK.srv = server;
+    }
+    BOOK.at = Date.now();
+    bookSyncState('ok');
+  } catch(_e){ bookSyncState('off'); }
+  finally {
+    BSYNC.busy = false;
+    bookStore();
+    if(changed) bookChanged();
+    if(BSYNC.again){ BSYNC.again = false; bookSyncSoon(900); }
+  }
+}
+/* another device's key: this device's games go into that book */
+function bookUseKey(k){
+  k = String(k || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+  if(!bookKeyOK(k)) return false;
+  if(k === BOOK.key) return true;
+  BOOK.key = k; BOOK.rev = 0; BOOK.srv = '';
+  BOOK.dirty = BOOK.games.map(r => r.id); BOOK.delq = [];
+  BOOK.setq = BOOK.set.u > 0;
+  bookStore(true); bookSync();
+  return true;
+}
+function bookLink(){
+  if(!/^https?:$/.test(location.protocol)) return '';
+  return location.href.split('#')[0] + '#book=' + BOOK.key;
+}
+function bookBoot(){
+  /* another tab wrote the book: take in what it added, without writing back */
+  window.addEventListener('storage', e => {
+    if(e.key !== BOOK_LS || !e.newValue) return;
+    let ch = false; try { ch = bookFold(JSON.parse(e.newValue)); } catch(_e){}
+    if(ch) bookChanged();
+  });
+  const m = /(?:^|[#&])book=([A-Za-z0-9]{16,40})/.exec(location.hash || '');
+  if(m){
+    try { history.replaceState(null, '', location.href.split('#')[0]); } catch(_e){}
+    BK.offer = m[1].toLowerCase();
+  }
+  bookMenus();
+  if(BK.offer && BK.offer !== BOOK.key) setTimeout(() => bookOpen(), 400);
+  else if(BOOK.dirty.length || BOOK.delq.length || BOOK.setq || (!BOOK.fresh && Date.now() - BOOK.at > 30 * 60000)) bookSyncSoon(4000);
+  window.addEventListener('online', () => { if(BOOK.dirty.length || BOOK.delq.length || BOOK.setq) bookSyncSoon(1500); });
+}
+
+/* ---- reading the book ---- */
+const normName = n => String(n || '').trim().toLowerCase().replace(/\s+/g, ' ') || 'friend';
+function rivalKeyOf(r){
+  if(r.k === 'solo') return '~bot';
+  const al = bookSetting('alias') || {};
+  let k = normName(r.o);
+  for(let i = 0; i < 6 && al[k] && al[k] !== k; i++) k = al[k];
+  return k;
+}
+const gameOrder = (x, y) => (x.t || 0) - (y.t || 0) || (x.q || 0) - (y.q || 0) || (x.id < y.id ? -1 : 1);
+function bookRivals(){
+  const by = {};
+  bookGames().slice().sort(gameOrder).forEach(r => {
+    const k = rivalKeyOf(r), e = by[k] || (by[k] = {key: k, name: '', n: 0, last: 0, bot: k === '~bot', wa: 0, wb: 0, table: 0, screen: 0});
+    e.n++; e.name = k === '~bot' ? 'Bot' : r.o; e.last = Math.max(e.last, r.t || 0);
+    if(r.w === 0) e.wa++; else if(r.w === 1) e.wb++;
+    if(r.k === 'table') e.table++; else e.screen++;
+  });
+  return Object.keys(by).map(k => by[k]).sort((x, y) => (x.bot - y.bot) || (y.last - x.last) || (y.n - x.n));
+}
+const mean = a => a.length ? a.reduce((p, c) => p + c, 0) / a.length : 0;
+const sdev = a => { if(a.length < 2) return 0; const m = mean(a); return Math.sqrt(mean(a.map(v => (v - m) * (v - m)))); };
+function linfit(ys){                                    /* least squares over game number 0..n-1 */
+  const n = ys.length; if(n < 3) return null;
+  const mx = (n - 1) / 2, my = mean(ys);
+  let sxy = 0, sxx = 0;
+  ys.forEach((y, i) => { sxy += (i - mx) * (y - my); sxx += (i - mx) * (i - mx); });
+  const m = sxx ? sxy / sxx : 0;
+  return {m, b: my - m * mx};
+}
+function corr(xs, ys){
+  const n = xs.length; if(n < 3) return null;
+  const mx = mean(xs), my = mean(ys);
+  let sxy = 0, sxx = 0, syy = 0;
+  for(let i = 0; i < n; i++){ sxy += (xs[i] - mx) * (ys[i] - my); sxx += (xs[i] - mx) * (xs[i] - mx); syy += (ys[i] - my) * (ys[i] - my); }
+  return sxx && syy ? sxy / Math.sqrt(sxx * syy) : null;
+}
+const dayKey = t => { const d = new Date(t - 5 * 3600000); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };   /* a night runs past midnight */
+const dayLabel = t => new Date(t - 5 * 3600000).toLocaleDateString(undefined, {month: 'short', day: 'numeric'});
+/* one rivalry, in the order it was played, with everything the charts read */
+function bookSeries(key, kind, last){
+  let games = bookGames().filter(r => rivalKeyOf(r) === key).sort(gameOrder);
+  const all = games.length, nTable = games.filter(r => r.k === 'table').length;
+  if(kind === 'table') games = games.filter(r => r.k === 'table');
+  else if(kind === 'screen') games = games.filter(r => r.k !== 'table');
+  const off = last && games.length > last ? games.length - last : 0;       /* game numbers stay the series' own */
+  if(off) games = games.slice(off);
+  const n = games.length;
+  const S = {key, n, all, nTable, off, games, bot: key === '~bot', name: key === '~bot' ? 'Bot' : (n ? games[n - 1].o : ''),
+    A: games.map(r => sum6(r.a)), B: games.map(r => sum6(r.b)), win: games.map(r => r.w), first: games.map(r => r.f)};
+  S.num = games.map((r, i) => off + i + 1);
+  S.wa = S.win.filter(w => w === 0).length; S.wb = S.win.filter(w => w === 1).length; S.dr = n - S.wa - S.wb;
+  S.sumA = S.A.reduce((p, c) => p + c, 0); S.sumB = S.B.reduce((p, c) => p + c, 0);
+  S.elA = EL.map((_, e) => games.reduce((p, r) => p + r.a[e], 0)); S.elB = EL.map((_, e) => games.reduce((p, r) => p + r.b[e], 0));
+  /* nights: the paper pads say which; on screen, games on one evening sit together */
+  S.ses = []; S.sessions = [];
+  games.forEach((r, i) => {
+    const id = r.paper ? 'n' + r.nt : r.t ? dayKey(r.t) : 'x' + i, lastS = S.sessions[S.sessions.length - 1];
+    if(!lastS || lastS.id !== id) S.sessions.push({id, from: i, to: i, label: r.paper ? 'N' + r.nt : r.t ? dayLabel(r.t) : '', long: r.paper ? 'Night ' + r.nt : r.t ? dayLabel(r.t) : ''});
+    else lastS.to = i;
+    S.ses.push(S.sessions.length - 1);
+  });
+  S.when = i => { const r = games[i]; return r.paper ? 'Night ' + r.nt : r.t ? dayLabel(r.t) : ''; };
+  return S;
+}
+/* read the book now, before the table boots: a room resumed at boot may hold a finished game to write down */
+bookLoad();
+
+/* ============ v3.24: the scorebook's charts ============
+   Drawn as SVG at the width of the card they sit in. Two players, two colours
+   (the seat colours: leaf green for you, coral for them — checked for colour-
+   blind separation on this paper), and never colour alone: your marks are
+   hexagons and theirs are circles, every chart has its key, and every number
+   is also in the Games table. Direction carries who won (up for you, down for
+   them); the habitat colours only tint the element icons. */
+const BKC = {you: '#88ad38', opp: '#cc2e35', gold: '#c98e12', ink: '#23301f', ink2: '#5a6450', ink3: '#848a76',
+  grid: '#efe6cf', axis: '#d6c8a2', surf: '#fffbf1', band: '#f5eddb'};
+const f1 = v => String(Math.round(v * 10) / 10);
+const fN = v => Math.round(v).toLocaleString();
+const sgn = v => { const r = Math.round(Math.abs(v) * 10) / 10; return (!r ? '' : v > 0 ? '+' : '−') + r; };   /* nothing rounds to +0 */
+/* the averaging window grows with the series: 3 games for the 26 on paper, 9 once there are hundreds */
+const bookWin = n => n <= 30 ? 3 : n <= 60 ? 5 : n <= 120 ? 7 : 9;
+const rollMean = (a, w) => a.map((_, i) => { if(i < w - 1) return null; let t = 0; for(let k = 0; k < w; k++) t += a[i - k]; return t / w; });
+const pathOf = (F, vals, ys) => { let d = '', pen = false;
+  vals.forEach((v, i) => { if(v === null){ pen = false; return; } d += (pen ? 'L' : 'M') + f1(F.bx(i)) + ' ' + f1(ys(v)); pen = true; });
+  return d; };
+function niceTicks(lo, hi, want){
+  if(hi <= lo) hi = lo + 1;
+  const raw = (hi - lo) / Math.max(1, want), p = Math.pow(10, Math.floor(Math.log10(raw))), m = raw / p;
+  const step = (m < 1.5 ? 1 : m < 3.5 ? 2 : m < 7.5 ? 5 : 10) * p, out = [];
+  for(let v = Math.ceil(lo / step) * step; v <= hi + 1e-9; v += step) out.push(Math.round(v * 1000) / 1000);
+  return out;
+}
+function hexD(cx, cy, r){                                 /* pointy-top hexagon, as on the seat chips */
+  let d = '';
+  for(let k = 0; k < 6; k++){ const a = Math.PI / 6 + k * Math.PI / 3; d += (k ? 'L' : 'M') + f1(cx + r * Math.cos(a)) + ' ' + f1(cy + r * Math.sin(a)); }
+  return d + 'Z';
+}
+function markSVG(who, cx, cy, r, extra){                  /* you: hexagon · them: circle; both ringed in paper */
+  return who === 0
+    ? '<path d="' + hexD(cx, cy, r * 1.12) + '" fill="' + BKC.you + '" stroke="' + BKC.surf + '" stroke-width="2"' + (extra || '') + '/>'
+    : '<circle cx="' + f1(cx) + '" cy="' + f1(cy) + '" r="' + f1(r) + '" fill="' + BKC.opp + '" stroke="' + BKC.surf + '" stroke-width="2"' + (extra || '') + '/>';
+}
+function elIcon(k, x, y, s){
+  return CAT_ICON[k].replace('<svg ', '<svg x="' + f1(x) + '" y="' + f1(y) + '" width="' + s + '" height="' + s + '" fill="' + EL_C[k] + '" ');
+}
+const svgOpen = (W, Hh, id, label) => '<svg class="bk-svg" viewBox="0 0 ' + W + ' ' + Hh + '" width="' + W + '" height="' + Hh + '"' +
+  (id ? ' data-ch="' + id + '" tabindex="0"' : '') + ' role="img" aria-label="' + esc(label || '') + '">';
+/* the frame every game-by-game chart shares: one band per game, the same x in every chart */
+function frame(W, Hh, m, n){
+  const F = {W, H: Hh, x0: m.l, x1: W - m.r, y0: m.t, y1: Hh - m.b, n};
+  F.pw = F.x1 - F.x0; F.ph = F.y1 - F.y0; F.bw = F.pw / Math.max(1, n);
+  F.bx = i => F.x0 + (i + 0.5) * F.bw;
+  return F;
+}
+function yScale(F, lo, hi){ return v => F.y1 - (v - lo) / (hi - lo || 1) * F.ph; }
+/* nights as quiet bands behind the plot, named where there is room */
+function sessionsSVG(F, S, labels){
+  let s = '';
+  S.sessions.forEach((se, k) => {
+    const xa = F.x0 + se.from * F.bw, xb = F.x0 + (se.to + 1) * F.bw;
+    if(k % 2 === 0) s += '<rect x="' + f1(xa) + '" y="' + F.y0 + '" width="' + f1(xb - xa) + '" height="' + f1(F.ph) + '" fill="' + BKC.band + '"/>';
+    if(labels && se.label && xb - xa >= se.label.length * 5.4 + 6)
+      s += '<text class="ax" x="' + f1((xa + xb) / 2) + '" y="' + (F.y0 - 5) + '" text-anchor="middle">' + esc(se.label) + '</text>';
+  });
+  return s;
+}
+function xAxisSVG(F, S){
+  const n = F.n, step = n <= 12 ? 1 : n <= 30 ? 5 : n <= 70 ? 10 : n <= 160 ? 20 : 50;
+  let s = '<line x1="' + F.x0 + '" x2="' + F.x1 + '" y1="' + F.y1 + '" y2="' + F.y1 + '" stroke="' + BKC.axis + '"/>';
+  const lab = [];
+  for(let i = 0; i < n; i++){ const g2 = S.num[i]; if(i === 0 || i === n - 1 || g2 % step === 0) lab.push(i); }
+  let lastX = -99;
+  lab.forEach(i => {
+    const x = F.bx(i), w = String(S.num[i]).length * 6 + 6;
+    if(i !== n - 1 && (x - lastX < w || F.bx(n - 1) - x < w)) return;        /* never crowd the last label */
+    s += '<text class="ax" x="' + f1(x) + '" y="' + (F.y1 + 12) + '" text-anchor="middle">' + S.num[i] + '</text>';
+    lastX = x;
+  });
+  return s;
+}
+function yAxisSVG(F, ticks, ys){
+  let s = '';
+  ticks.forEach(v => {
+    const y = ys(v);
+    s += '<line x1="' + F.x0 + '" x2="' + F.x1 + '" y1="' + f1(y) + '" y2="' + f1(y) + '" stroke="' + BKC.grid + '"/>' +
+      '<text class="ax" x="' + (F.x0 - 5) + '" y="' + f1(y + 3.2) + '" text-anchor="end">' + v + '</text>';
+  });
+  return s;
+}
+const hitSVG = F => '<line class="xh" x1="0" x2="0" y1="' + F.y0 + '" y2="' + F.y1 + '" stroke="' + BKC.ink2 + '" stroke-width="1" visibility="hidden"/>' +
+  '<rect class="hit" x="' + F.x0 + '" y="0" width="' + f1(F.pw) + '" height="' + F.H + '" fill="transparent"/>';
+/* the tooltip for one game: both players at that game, the value first */
+function gameTip(S, i, rows, foot){
+  const r = S.games[i], w = S.win[i];
+  return {title: 'Game ' + S.num[i] + (S.when(i) ? ' · ' + S.when(i) : '') + (r.k === 'table' ? ' · at the table' : ''),
+    rows, foot: foot !== undefined ? foot : (w === 0 ? 'You won' : w === 1 ? S.name + ' won' : 'A draw') + ' by ' + Math.abs(S.A[i] - S.B[i]) +
+      (S.first[i] === 0 ? ' · you went first' : S.first[i] === 1 ? ' · ' + S.name + ' went first' : '')};
+}
+function endLabels(F, pts){                               /* values at the line ends; a leader when they would collide */
+  pts = pts.slice().sort((p, q) => p.y - q.y);
+  if(pts.length === 2 && pts[1].y - pts[0].y < 12){ const mid = (pts[0].y + pts[1].y) / 2; pts[0].ly = mid - 6.5; pts[1].ly = mid + 6.5; }
+  let s = '';
+  pts.forEach(p => {
+    const ly = p.ly === undefined ? p.y : p.ly;
+    if(Math.abs(ly - p.y) > 1.5) s += '<path d="M' + f1(p.x + 6) + ' ' + f1(p.y) + 'L' + f1(F.x1 + 9) + ' ' + f1(ly) + '" stroke="' + BKC.ink3 + '" stroke-width="1" fill="none"/>';
+    s += '<text class="v" x="' + f1(F.x1 + 11) + '" y="' + f1(ly + 3.6) + '">' + p.txt + '</text>';
+  });
+  return s;
+}
+
+/* 1 · scores, game by game (or the 3-game average) */
+function chTotals(S, W, avg){
+  const n = S.n, Hh = W < 420 ? 212 : 242, F = frame(W, Hh, {l: 30, r: avg ? 44 : 34, t: 22, b: 20}, n);
+  const w = bookWin(n), A = avg ? rollMean(S.A, w) : S.A, B = avg ? rollMean(S.B, w) : S.B;
+  const all = A.concat(B).filter(v => v !== null);
+  let lo = Math.min.apply(null, all), hi = Math.max.apply(null, all);
+  const pad = Math.max(4, (hi - lo) * 0.12); lo = Math.floor((lo - pad) / 5) * 5; hi = Math.ceil((hi + pad) / 5) * 5;
+  const ys = yScale(F, lo, hi), marks = F.bw >= 9.5 && !avg;
+  let s = svgOpen(W, Hh, 'totals', (avg ? w + '-game average score' : 'Total score') + ' per game, you and ' + S.name) +
+    sessionsSVG(F, S, true) + yAxisSVG(F, niceTicks(lo, hi, 4), ys) + xAxisSVG(F, S);
+  const line = (vals, col) => '<path d="' + pathOf(F, vals, ys) + '" fill="none" stroke="' + col + '" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>';
+  s += line(B, BKC.opp) + line(A, BKC.you);
+  if(marks) for(let i = 0; i < n; i++){
+    const fa = S.first[i] === 0, fb = S.first[i] === 1;
+    if(fa || fb) s += '<circle cx="' + f1(F.bx(i)) + '" cy="' + f1(ys(fa ? A[i] : B[i])) + '" r="6.6" fill="none" stroke="' + BKC.gold + '" stroke-width="1.4"/>';
+    s += markSVG(1, F.bx(i), ys(B[i]), 3.9) + markSVG(0, F.bx(i), ys(A[i]), 3.9);
+  }
+  const li = n - 1;
+  if(n && A[li] !== null){
+    if(!marks) s += markSVG(1, F.bx(li), ys(B[li]), 4) + markSVG(0, F.bx(li), ys(A[li]), 4);
+    s += endLabels(F, [{x: F.bx(li), y: ys(A[li]), txt: f1(A[li])}, {x: F.bx(li), y: ys(B[li]), txt: f1(B[li])}]);
+  }
+  BK.charts.totals = {F, marks, tip: i => gameTip(S, i, A[i] === null ? [] : [[BKC.you, f1(A[i]), 'You' + (avg ? ', ' + w + '-game average' : '')], [BKC.opp, f1(B[i]), S.name]],
+    avg ? (A[i] === null ? 'The average starts at game ' + S.num[w - 1] : 'Games ' + S.num[i - w + 1] + '–' + S.num[i] + ' · this one ' + S.A[i] + '–' + S.B[i]) : undefined)};
+  return s + hitSVG(F) + '</svg>';
+}
+/* 2 · the race: wins as they piled up */
+function chRace(S, W){
+  const n = S.n, Hh = 150, F = frame(W, Hh, {l: 30, r: 34, t: 14, b: 20}, n);
+  let a = 0, b = 0; const CA = [], CB = [];
+  S.win.forEach(w => { if(w === 0) a++; else if(w === 1) b++; CA.push(a); CB.push(b); });
+  const hi = Math.max(2, a, b), ys = yScale(F, 0, hi);
+  let s = svgOpen(W, Hh, 'race', 'Wins as the series went on') + sessionsSVG(F, S, false) + yAxisSVG(F, niceTicks(0, hi, 3).filter(v => v % 1 === 0), ys) + xAxisSVG(F, S);
+  const steps = (vals, col, dy) => { let d = 'M' + f1(F.x0) + ' ' + f1(ys(0) + dy), prev = 0;
+    vals.forEach((v, i) => { const xa = F.x0 + i * F.bw + F.bw * 0.5; d += 'L' + f1(xa) + ' ' + f1(ys(prev) + dy) + 'L' + f1(xa) + ' ' + f1(ys(v) + dy); prev = v; });
+    d += 'L' + f1(F.bx(n - 1) + F.bw * 0.5) + ' ' + f1(ys(prev) + dy);
+    return '<path d="' + d + '" fill="none" stroke="' + col + '" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>'; };
+  s += steps(CB, BKC.opp, 1.2) + steps(CA, BKC.you, -1.2);     /* a hair apart, so a tie shows both */
+  const xe = F.bx(n - 1) + F.bw * 0.5;
+  s += markSVG(1, xe, ys(b) + 1.2, 4) + markSVG(0, xe, ys(a) - 1.2, 4);
+  s += endLabels(F, [{x: xe, y: ys(a) - 1.2, txt: String(a)}, {x: xe, y: ys(b) + 1.2, txt: String(b)}]);
+  BK.charts.race = {F, tip: i => gameTip(S, i, [[BKC.you, String(CA[i]), 'Your wins'], [BKC.opp, String(CB[i]), S.name + '’s wins']],
+    CA[i] === CB[i] ? 'Level after this game' : (CA[i] > CB[i] ? 'You led by ' : S.name + ' led by ') + Math.abs(CA[i] - CB[i]))};
+  return s + hitSVG(F) + '</svg>';
+}
+/* columns up for you, down for them, on one baseline */
+function divergeSVG(F, vals, ys, lab){
+  const bwid = Math.max(1.5, Math.min(F.bw - 2, 14)), r = Math.min(3, bwid / 2);
+  let s = '', maxUp = -1, maxDn = -1;
+  vals.forEach((v, i) => { if(v > 0 && (maxUp < 0 || v > vals[maxUp])) maxUp = i; if(v < 0 && (maxDn < 0 || v < vals[maxDn])) maxDn = i; });
+  const y0 = ys(0);
+  vals.forEach((v, i) => {
+    const x = F.bx(i) - bwid / 2;
+    if(!v){ s += '<circle cx="' + f1(F.bx(i)) + '" cy="' + f1(y0) + '" r="1.8" fill="' + BKC.ink3 + '"/>'; return; }
+    const y = ys(v), up = v > 0, h = Math.max(1.5, Math.abs(y - y0)), rr = Math.min(r, h);
+    s += up
+      ? '<path d="M' + f1(x) + ' ' + f1(y0) + 'V' + f1(y + rr) + 'Q' + f1(x) + ' ' + f1(y) + ' ' + f1(x + rr) + ' ' + f1(y) + 'H' + f1(x + bwid - rr) + 'Q' + f1(x + bwid) + ' ' + f1(y) + ' ' + f1(x + bwid) + ' ' + f1(y + rr) + 'V' + f1(y0) + 'Z" fill="' + BKC.you + '"/>'
+      : '<path d="M' + f1(x) + ' ' + f1(y0) + 'V' + f1(y - rr) + 'Q' + f1(x) + ' ' + f1(y) + ' ' + f1(x + rr) + ' ' + f1(y) + 'H' + f1(x + bwid - rr) + 'Q' + f1(x + bwid) + ' ' + f1(y) + ' ' + f1(x + bwid) + ' ' + f1(y - rr) + 'V' + f1(y0) + 'Z" fill="' + BKC.opp + '"/>';
+    if(lab && (i === maxUp || i === maxDn)){
+      const tx = Math.max(F.x0 + 8, Math.min(F.x1 - 8, F.bx(i)));
+      s += '<text class="v" x="' + f1(tx) + '" y="' + f1(up ? y - 4 : y + 12) + '" text-anchor="middle">' + Math.abs(v) + '</text>';
+    }
+  });
+  return s + '<line x1="' + F.x0 + '" x2="' + F.x1 + '" y1="' + f1(y0) + '" y2="' + f1(y0) + '" stroke="' + BKC.axis + '"/>';
+}
+/* 3 · by how much each game was won */
+function chMargins(S, W){
+  const n = S.n, Hh = 156, F = frame(W, Hh, {l: 30, r: 34, t: 16, b: 20}, n);
+  const M = S.A.map((v, i) => v - S.B[i]), mx = Math.max(10, Math.max.apply(null, M.map(Math.abs))), top = Math.ceil(mx * 1.18 / 10) * 10;
+  const ys = yScale(F, -top, top);
+  let s = svgOpen(W, Hh, 'margins', 'Winning margin of every game') + sessionsSVG(F, S, false);
+  [top / 2, -top / 2].forEach(v => { s += '<line x1="' + F.x0 + '" x2="' + F.x1 + '" y1="' + f1(ys(v)) + '" y2="' + f1(ys(v)) + '" stroke="' + BKC.grid + '"/>' +
+    '<text class="ax" x="' + (F.x0 - 5) + '" y="' + f1(ys(v) + 3.2) + '" text-anchor="end">' + Math.abs(v) + '</text>'; });
+  s += '<text class="ax" x="' + (F.x0 - 5) + '" y="' + f1(ys(0) + 3.2) + '" text-anchor="end">0</text>';
+  s += divergeSVG(F, M, ys, true);
+  s += '<text class="ax" x="' + (F.x1 + 5) + '" y="' + (F.y0 + 9) + '">you</text><text class="ax" x="' + (F.x1 + 5) + '" y="' + (F.y1 - 3) + '">' + esc(S.name.slice(0, 5)) + '</text>';
+  let x = ''; { const xa = xAxisSVG(F, S); x = xa.replace(/<line[^>]*\/>/, ''); }          /* the axis numbers only: zero is the baseline */
+  BK.charts.margins = {F, tip: i => gameTip(S, i, [[BKC.you, String(S.A[i]), 'You'], [BKC.opp, String(S.B[i]), S.name]])};
+  return s + x + hitSVG(F) + '</svg>';
+}
+/* 4 · one element over the series: both players and where each is heading */
+function chElement(S, W, e, avg){
+  const n = S.n, Hh = 122, F = frame(W, Hh, {l: 26, r: avg ? 36 : 30, t: 8, b: 18}, n), w = bookWin(n);
+  const rawA = S.games.map(r => r.a[e]), rawB = S.games.map(r => r.b[e]);
+  const A = avg ? rollMean(rawA, w) : rawA, B = avg ? rollMean(rawB, w) : rawB, seen = A.concat(B).filter(v => v !== null);
+  let lo = 0, hi = Math.max(5, Math.max.apply(null, seen)), tk;
+  if(avg){                                               /* an average moves in a narrow band: frame the band, not the empty floor below it */
+    const mn = Math.min.apply(null, seen), mx = Math.max.apply(null, seen), pad = Math.max(1, (mx - mn) * 0.2);
+    lo = Math.max(0, Math.floor(mn - pad)); hi = Math.ceil(mx + pad); if(hi - lo < 4) hi = lo + 4;
+    tk = niceTicks(lo, hi, 3);
+  } else { tk = niceTicks(0, hi, 3); hi = Math.max(hi, tk[tk.length - 1]) * 1.06; }
+  const ys = yScale(F, lo, hi), fmt = v => avg ? f1(v) : String(v);
+  let s = svgOpen(W, Hh, 'el' + e, EL[e] + (avg ? ' points, ' + w + '-game average' : ' points per game') + ', you and ' + S.name) + sessionsSVG(F, S, false) + yAxisSVG(F, tk, ys) + xAxisSVG(F, S);
+  const line = (vals, col) => '<path d="' + pathOf(F, vals, ys) + '" fill="none" stroke="' + col + '" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>';
+  const clampY = v => Math.max(lo, Math.min(hi, v));
+  const trend = (vals, col) => { const f = linfit(vals); if(!f) return '';
+    return '<path d="M' + f1(F.bx(0)) + ' ' + f1(ys(clampY(f.b))) + 'L' + f1(F.bx(n - 1)) + ' ' + f1(ys(clampY(f.b + f.m * (n - 1)))) + '" stroke="' + col + '" stroke-width="1.3" stroke-dasharray="5 4" opacity=".75" fill="none"/>'; };
+  s += trend(rawB, BKC.opp) + trend(rawA, BKC.you) + line(B, BKC.opp) + line(A, BKC.you);
+  if(n && A[n - 1] !== null){ s += markSVG(1, F.bx(n - 1), ys(B[n - 1]), 3.6) + markSVG(0, F.bx(n - 1), ys(A[n - 1]), 3.6) +
+    endLabels(F, [{x: F.bx(n - 1), y: ys(A[n - 1]), txt: fmt(A[n - 1])}, {x: F.bx(n - 1), y: ys(B[n - 1]), txt: fmt(B[n - 1])}]); }
+  const low = EL[e].toLowerCase();
+  BK.charts['el' + e] = {F, tip: i => gameTip(S, i, A[i] === null ? [] : [[BKC.you, fmt(A[i]), 'You · ' + low + (avg ? ', ' + w + '-game average' : '')], [BKC.opp, fmt(B[i]), S.name]],
+    avg ? (A[i] === null ? 'The average starts at game ' + S.num[w - 1] : 'Games ' + S.num[i - w + 1] + '–' + S.num[i] + ' · this one ' + rawA[i] + '–' + rawB[i])
+      : rawA[i] === rawB[i] ? 'Level on ' + low : (rawA[i] > rawB[i] ? 'You' : S.name) + ' took ' + low + ' by ' + Math.abs(rawA[i] - rawB[i]))};
+  return s + hitSVG(F) + '</svg>';
+}
+/* 5 · element by element, game by game: who took each one, and by how much */
+function chBattles(S, W){
+  const n = S.n, rowH = 40, top = 20, Hh = top + rowH * 6 + 20, lab = W < 420 ? 84 : 96;
+  const F = frame(W, Hh, {l: lab, r: 40, t: top, b: 20}, n);
+  let s = svgOpen(W, Hh, 'battles', 'Who won each element in each game, and by how much');
+  s += sessionsSVG(F, S, true);
+  const rows = [];
+  EL.forEach((k, e) => {
+    const M = S.games.map(r => r.a[e] - r.b[e]), mx = Math.max(4, Math.max.apply(null, M.map(Math.abs)));
+    const R = Object.assign({}, F, {y0: top + rowH * e + 4, y1: top + rowH * (e + 1) - 4}); R.ph = R.y1 - R.y0;
+    const ys = yScale(R, -mx, mx);
+    s += elIcon(k, 2, R.y0 + R.ph / 2 - 7, 13) + '<text x="19" y="' + f1(R.y0 + R.ph / 2 + 3.5) + '" class="lbl">' + k + '</text>';
+    s += divergeSVG(R, M, ys, false);
+    const wa = M.filter(v => v > 0).length, wb = M.filter(v => v < 0).length;
+    s += '<text class="v" x="' + (F.x1 + 6) + '" y="' + f1(R.y0 + R.ph / 2 + 3.5) + '">' + wa + '–' + wb + '</text>';
+    rows.push(M);
+  });
+  s += xAxisSVG(F, S).replace(/<line[^>]*\/>/, '');
+  BK.charts.battles = {F, tip: i => gameTip(S, i, EL.map((k, e) => [rows[e][i] > 0 ? BKC.you : rows[e][i] < 0 ? BKC.opp : BKC.ink3,
+    S.games[i].a[e] + ' – ' + S.games[i].b[e], k]), 'You – ' + S.name + ', element by element')};
+  return s + hitSVG(F) + '</svg>';
+}
+/* 6 · fingerprints: each player's average shape across the six elements */
+function chRadar(S, W){
+  const Hh = 214, cx = W / 2, cy = 108, R = Math.min(78, W / 2 - 62);
+  const avA = S.elA.map(v => v / S.n), avB = S.elB.map(v => v / S.n);
+  const ang = e => -Math.PI / 2 + e * Math.PI / 3, top = avA.map((v, e) => Math.max(v, avB[e], 0.01) * 1.12);
+  const pt = (e, f) => [cx + R * f * Math.cos(ang(e)), cy + R * f * Math.sin(ang(e))];
+  let s = svgOpen(W, Hh, '', 'Average points per element, each scaled to the higher player');
+  [0.33, 0.66, 1].forEach(f => { s += '<path d="' + EL.map((_, e) => { const p = pt(e, f); return (e ? 'L' : 'M') + f1(p[0]) + ' ' + f1(p[1]); }).join('') + 'Z" fill="none" stroke="' + (f === 1 ? BKC.axis : BKC.grid) + '"/>'; });
+  EL.forEach((k, e) => { const p = pt(e, 1), q = pt(e, 1.2), an = Math.abs(Math.cos(ang(e))) < 0.2 ? 'middle' : Math.cos(ang(e)) > 0 ? 'start' : 'end';
+    s += '<line x1="' + f1(cx) + '" y1="' + f1(cy) + '" x2="' + f1(p[0]) + '" y2="' + f1(p[1]) + '" stroke="' + BKC.grid + '"/>' +
+      '<text class="lbl" x="' + f1(q[0]) + '" y="' + f1(q[1] + (Math.sin(ang(e)) > 0.2 ? 8 : Math.sin(ang(e)) < -0.2 ? 0 : 3.5)) + '" text-anchor="' + an + '">' + k + '</text>'; });
+  const poly = (av, col, who) => { const P = av.map((v, e) => pt(e, v / top[e]));
+    return '<path d="' + P.map((p, e) => (e ? 'L' : 'M') + f1(p[0]) + ' ' + f1(p[1])).join('') + 'Z" fill="' + col + '" fill-opacity=".12" stroke="' + col + '" stroke-width="2" stroke-linejoin="round"/>' +
+      P.map((p, e) => markSVG(who, p[0], p[1], 3.4, ' data-tip="' + esc(EL[e] + '\n' + (who ? S.name : 'You') + '\t' + f1(av[e]) + ' a game\t' + col) + '"')).join(''); };
+  return s + poly(avB, BKC.opp, 1) + poly(avA, BKC.you, 0) + '</svg>';
+}
+/* 7 · where each of you leans: average points a game, and the gap between you */
+function chLean(S, W){
+  const rowH = 28, lab = 92, num = 34, Hh = rowH * 6 + 22, x0 = lab + num, x1 = W - num, xm = (x0 + x1) / 2;
+  const avA = S.elA.map(v => v / S.n), avB = S.elB.map(v => v / S.n), d = avA.map((v, e) => v - avB[e]);
+  const mx = Math.max(1, Math.max.apply(null, d.map(Math.abs))) * 1.3, xs = v => xm + v / mx * (x1 - x0) / 2;
+  let s = svgOpen(W, Hh, '', 'Average points a game from each element, and who averages more');
+  s += '<text class="ax" x="' + f1(x0 - 4) + '" y="9" text-anchor="end">you</text><text class="ax" x="' + f1(x1 + 4) + '" y="9">' + esc(S.name.slice(0, 5)) + '</text>' +
+    '<line x1="' + f1(xm) + '" x2="' + f1(xm) + '" y1="14" y2="' + (rowH * 6 + 18) + '" stroke="' + BKC.axis + '"/>';
+  EL.forEach((k, e) => {
+    const y = 16 + rowH * e + rowH / 2, v = d[e], h = 10;
+    s += elIcon(k, 2, y - 7, 13) + '<text class="lbl" x="19" y="' + f1(y + 3.5) + '">' + k + '</text>' +
+      '<text class="' + (v > 0 ? 'v' : 'ax') + '" x="' + f1(x0 - 4) + '" y="' + f1(y + 3.6) + '" text-anchor="end">' + f1(avA[e]) + '</text>' +
+      '<text class="' + (v < 0 ? 'v' : 'ax') + '" x="' + f1(x1 + 4) + '" y="' + f1(y + 3.6) + '">' + f1(avB[e]) + '</text>';
+    if(Math.abs(v) < 0.05){ s += '<circle cx="' + f1(xm) + '" cy="' + f1(y) + '" r="2" fill="' + BKC.ink3 + '"/>'; return; }
+    /* the bar grows from the middle toward whoever averages more; you are on the left, as in the figures */
+    const len = Math.max(2, Math.abs(xs(v) - xm)), r = Math.min(3, len), xa = v > 0 ? xm - len : xm, col = v > 0 ? BKC.you : BKC.opp;
+    s += v > 0
+      ? '<path d="M' + f1(xm) + ' ' + f1(y - h / 2) + 'H' + f1(xa + r) + 'Q' + f1(xa) + ' ' + f1(y - h / 2) + ' ' + f1(xa) + ' ' + f1(y - h / 2 + r) + 'V' + f1(y + h / 2 - r) + 'Q' + f1(xa) + ' ' + f1(y + h / 2) + ' ' + f1(xa + r) + ' ' + f1(y + h / 2) + 'H' + f1(xm) + 'Z" fill="' + col + '"/>'
+      : '<path d="M' + f1(xm) + ' ' + f1(y - h / 2) + 'H' + f1(xm + len - r) + 'Q' + f1(xm + len) + ' ' + f1(y - h / 2) + ' ' + f1(xm + len) + ' ' + f1(y - h / 2 + r) + 'V' + f1(y + h / 2 - r) + 'Q' + f1(xm + len) + ' ' + f1(y + h / 2) + ' ' + f1(xm + len - r) + ' ' + f1(y + h / 2) + 'H' + f1(xm) + 'Z" fill="' + col + '"/>';
+    s += '<text class="ax" x="' + f1(v > 0 ? xm + 5 : xm - 5) + '" y="' + f1(y + 3.4) + '" text-anchor="' + (v > 0 ? 'start' : 'end') + '">+' + f1(Math.abs(v)) + '</text>';
+  });
+  return s + '</svg>';
+}
+/* 8 · what wins games: an element's average in wins less its average in losses */
+function elDiffs(S, who, mode){
+  const mine = S.games.map(r => who ? r.b : r.a), tot = who ? S.B : S.A;
+  let inA, inB;                                           /* the difference is B-set less A-set */
+  if(mode === 'drift'){ const h = Math.floor(S.n / 2); inA = S.games.map((_, i) => i < h); inB = S.games.map((_, i) => i >= S.n - h); }
+  else { inB = S.win.map(w => w === who); inA = S.win.map(w => w === 1 - who); }
+  const diff = get => mean(S.games.map((_, i) => i).filter(i => inB[i]).map(get)) - mean(S.games.map((_, i) => i).filter(i => inA[i]).map(get));
+  return {d: EL.map((_, e) => diff(i => mine[i][e])), total: diff(i => tot[i])};
+}
+function chRecipe(S, W, who, mode){
+  const D = elDiffs(S, who, mode), d = D.d, withTotal = mode === 'drift', rows = withTotal ? 7 : 6;
+  const rowH = 24, lab = 92, Hh = rowH * rows + 8 + (withTotal ? 6 : 0);
+  const mx = Math.max(3, Math.max.apply(null, d.concat(withTotal ? [D.total] : []).map(Math.abs))) * 1.25, x0 = lab + 28, x1 = W - 34, xm = (x0 + x1) / 2;
+  const xs = v => xm + v / mx * (x1 - x0) / 2, col = who ? BKC.opp : BKC.you;
+  let s = svgOpen(W, Hh, '', (who ? S.name : 'You') + (withTotal ? ': points per element in the later games compared with the earlier ones' : ': points per element in wins compared with losses'));
+  s += '<line x1="' + f1(xm) + '" x2="' + f1(xm) + '" y1="2" y2="' + (Hh - 4) + '" stroke="' + BKC.axis + '"/>';
+  const bar = (y, v, h) => { const xa = xs(Math.min(0, v)), xb = xs(Math.max(0, v)), wdt = Math.max(1.5, xb - xa), r = Math.min(3, wdt);
+    return (v >= 0
+      ? '<path d="M' + f1(xa) + ' ' + f1(y - h / 2) + 'H' + f1(xb - r) + 'Q' + f1(xb) + ' ' + f1(y - h / 2) + ' ' + f1(xb) + ' ' + f1(y - h / 2 + r) + 'V' + f1(y + h / 2 - r) + 'Q' + f1(xb) + ' ' + f1(y + h / 2) + ' ' + f1(xb - r) + ' ' + f1(y + h / 2) + 'H' + f1(xa) + 'Z" fill="' + col + '"/>'
+      : '<path d="M' + f1(xb) + ' ' + f1(y - h / 2) + 'H' + f1(xa + r) + 'Q' + f1(xa) + ' ' + f1(y - h / 2) + ' ' + f1(xa) + ' ' + f1(y - h / 2 + r) + 'V' + f1(y + h / 2 - r) + 'Q' + f1(xa) + ' ' + f1(y + h / 2) + ' ' + f1(xa + r) + ' ' + f1(y + h / 2) + 'H' + f1(xb) + 'Z" fill="' + col + '" fill-opacity=".45"/>') +
+      '<text class="v" x="' + f1(v >= 0 ? xb + 5 : xa - 5) + '" y="' + f1(y + 3.6) + '" text-anchor="' + (v >= 0 ? 'start' : 'end') + '">' + sgn(v) + '</text>'; };
+  EL.forEach((k, e) => {
+    const y = 4 + rowH * e + rowH / 2;
+    s += elIcon(k, 2, y - 7, 13) + '<text class="lbl" x="19" y="' + f1(y + 3.5) + '">' + k + '</text>' + bar(y, d[e], 10);
+  });
+  if(withTotal){
+    const yl = 4 + rowH * 6 + 3, y = yl + 3 + rowH / 2;
+    s += '<line x1="2" x2="' + f1(W - 2) + '" y1="' + yl + '" y2="' + yl + '" stroke="' + BKC.grid + '"/>' +
+      '<text class="lbl" x="2" y="' + f1(y + 3.5) + '" style="font-weight:900;fill:' + BKC.ink + '">Whole score</text>' + bar(y, D.total, 12);
+  }
+  return s + '</svg>';
+}
+/* 9 · the points pile and the pay-off: how much of the scoring an element is, and how tied to winning.
+   Two columns of bars on shared rows (a scatter of six crowds five of them into one corner). */
+function chPayoff(S, W){
+  const rowH = 27, lab = 92, top = 20, Hh = top + rowH * 6 + 6;
+  const tot = S.sumA + S.sumB || 1, M = S.A.map((v, i) => v - S.B[i]);
+  const P = EL.map((k, e) => ({k, share: (S.elA[e] + S.elB[e]) / tot * 100, r: corr(S.games.map(r => r.a[e] - r.b[e]), M), pts: S.elA[e] + S.elB[e]}));
+  const gap = 26, cw = (W - lab - gap - 8) / 2, ax0 = lab, ax1 = lab + cw - 30, bx0 = lab + cw + gap, bx1 = W - 8, bm = bx0 + (bx1 - bx0) * 0.38;
+  const smax = Math.max.apply(null, P.map(p => p.share)) || 1, rmax = Math.max(0.3, Math.max.apply(null, P.map(p => Math.abs(p.r || 0))));
+  const xr = v => bm + v / rmax * (v >= 0 ? bx1 - 30 - bm : bm - bx0 - 26);
+  let s = svgOpen(W, Hh, '', 'Each element’s share of all points, and how closely winning it tracks winning the game');
+  s += '<text class="ax" x="' + ax0 + '" y="10">share of all points</text><text class="ax" x="' + f1(bx1) + '" y="10" text-anchor="end">goes with winning the game</text>' +
+    '<line x1="' + f1(bm) + '" x2="' + f1(bm) + '" y1="' + (top - 2) + '" y2="' + (Hh - 4) + '" stroke="' + BKC.axis + '"/>' +
+    '<line x1="' + ax0 + '" x2="' + ax0 + '" y1="' + (top - 2) + '" y2="' + (Hh - 4) + '" stroke="' + BKC.axis + '"/>';
+  const bar = (xa, xb, y, h, fill, op) => { const lo = Math.min(xa, xb), w = Math.max(1.5, Math.abs(xb - xa)), r = Math.min(3, w), right = xb >= xa;
+    return right
+      ? '<path d="M' + f1(lo) + ' ' + f1(y - h / 2) + 'H' + f1(lo + w - r) + 'Q' + f1(lo + w) + ' ' + f1(y - h / 2) + ' ' + f1(lo + w) + ' ' + f1(y - h / 2 + r) + 'V' + f1(y + h / 2 - r) + 'Q' + f1(lo + w) + ' ' + f1(y + h / 2) + ' ' + f1(lo + w - r) + ' ' + f1(y + h / 2) + 'H' + f1(lo) + 'Z" fill="' + fill + '" fill-opacity="' + op + '"/>'
+      : '<path d="M' + f1(lo + w) + ' ' + f1(y - h / 2) + 'H' + f1(lo + r) + 'Q' + f1(lo) + ' ' + f1(y - h / 2) + ' ' + f1(lo) + ' ' + f1(y - h / 2 + r) + 'V' + f1(y + h / 2 - r) + 'Q' + f1(lo) + ' ' + f1(y + h / 2) + ' ' + f1(lo + r) + ' ' + f1(y + h / 2) + 'H' + f1(lo + w) + 'Z" fill="' + fill + '" fill-opacity="' + op + '"/>'; };
+  P.forEach((p, e) => {
+    const y = top + rowH * e + rowH / 2, xe = ax0 + p.share / smax * (ax1 - ax0);
+    s += elIcon(p.k, 2, y - 7, 13) + '<text class="lbl" x="19" y="' + f1(y + 3.5) + '">' + p.k + '</text>' +
+      bar(ax0, xe, y, 10, BKC.ink2, 0.5) + '<text class="v" x="' + f1(xe + 5) + '" y="' + f1(y + 3.6) + '">' + Math.round(p.share) + '%</text>';
+    if(p.r === null) return;
+    s += bar(bm, xr(p.r), y, 10, BKC.ink, p.r >= 0 ? 0.82 : 0.38) +
+      '<text class="v" x="' + f1(p.r >= 0 ? xr(p.r) + 5 : xr(p.r) - 5) + '" y="' + f1(y + 3.6) + '" text-anchor="' + (p.r >= 0 ? 'start' : 'end') + '">' + (p.r >= 0 ? '+' : '−') + Math.abs(p.r).toFixed(2) + '</text>';
+  });
+  return s + '</svg>';
+}
+/* 10 · consistency: every total as a dot on one line, piled where they coincide, with the average and one spread either side */
+function chStrip(S, W){
+  const x0 = 54, x1 = W - 14;
+  const all = S.A.concat(S.B), lo = Math.floor((Math.min.apply(null, all) - 4) / 10) * 10, hi = Math.ceil((Math.max.apply(null, all) + 4) / 10) * 10;
+  const xs = v => x0 + (v - lo) / (hi - lo || 1) * (x1 - x0);
+  /* a small swarm: each dot takes the level nearest the line that is still free. With many games the dots shrink,
+     then the rows grow, so nothing is drawn on top of anything else until there are several hundred */
+  const swarm = (vals, R) => { const placed = [], lv = new Array(vals.length); let need = 0;
+    vals.map((v, i) => i).sort((p, q) => vals[p] - vals[q]).forEach(i => {
+      const x = xs(vals[i]); let l = 0;
+      for(let t = 0; t < 60; t++){ l = t % 2 ? -Math.ceil(t / 2) : t / 2; if(!placed.some(p => p.l === l && Math.abs(p.x - x) < R * 2 + 0.6)) break; }
+      placed.push({x, l}); lv[i] = l; need = Math.max(need, Math.abs(l)); });
+    return {lv, need}; };
+  let R = 3.4, sw, rowH = 58;
+  for(const r of [3.4, 2.9, 2.4, 2]){ R = r; sw = [swarm(S.A, r), swarm(S.B, r)];
+    rowH = Math.max(58, (2 * Math.max(sw[0].need, sw[1].need) + 1) * (r * 2 + 0.6) + 14); if(rowH <= 96) break; }
+  rowH = Math.min(rowH, 132);
+  const Hh = rowH * 2 + 22;
+  let s = svgOpen(W, Hh, '', 'Every total score, with each player’s average and spread');
+  niceTicks(lo, hi, 5).forEach(v => { s += '<line x1="' + f1(xs(v)) + '" x2="' + f1(xs(v)) + '" y1="4" y2="' + f1(rowH * 2 + 4) + '" stroke="' + BKC.grid + '"/>' +
+    '<text class="ax" x="' + f1(xs(v)) + '" y="' + f1(rowH * 2 + 17) + '" text-anchor="middle">' + v + '</text>'; });
+  [[S.A, 0, 'You'], [S.B, 1, S.name]].forEach(([vals, who, nm], k) => {
+    const y = 4 + rowH * k + rowH / 2, m = mean(vals), sd = sdev(vals), col = who ? BKC.opp : BKC.you;
+    s += '<text class="lbl" x="2" y="' + f1(y + 3.5) + '">' + esc(nm.slice(0, 7)) + '</text>' +
+      '<rect x="' + f1(xs(m - sd)) + '" y="' + f1(y - rowH / 2 + 5) + '" width="' + f1(Math.max(2, xs(m + sd) - xs(m - sd))) + '" height="' + f1(rowH - 10) + '" rx="5" fill="' + col + '" fill-opacity=".12"/>';
+    vals.forEach((v, i) => {
+      const x = xs(v), cy = y + Math.max(-rowH / 2 + 7, Math.min(rowH / 2 - 7, sw[k].lv[i] * (R * 2 + 0.6)));
+      s += (who ? '<circle cx="' + f1(x) + '" cy="' + f1(cy) + '" r="' + R + '"' : '<path d="' + hexD(x, cy, R * 1.12) + '"') + ' fill="' + col + '" fill-opacity=".85" data-tip="' +
+        esc('Game ' + S.num[i] + (S.when(i) ? ' · ' + S.when(i) : '') + '\n' + nm + '\t' + v + '\t' + col) + '"/>';
+    });
+    s += '<line x1="' + f1(xs(m)) + '" x2="' + f1(xs(m)) + '" y1="' + f1(y - rowH / 2 + 3) + '" y2="' + f1(y + rowH / 2 - 3) + '" stroke="' + BKC.ink + '" stroke-width="2" stroke-linecap="round"/>';
+  });
+  return s + '</svg>';
+}
+
+/* ============ v3.24: the scorebook's pages ============ */
+const BK = {open: false, rival: '', kind: 'all', last: 0, tab: 'series', avg: null, elAvg: null, S: null, charts: {}, offer: '',
+  form: false, expand: '', showAll: false, tipCh: '', tipI: -1, w: 0};
+const poss = n => n + '’s';
+const KEY_YOU = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="' + hexD(6, 6, 5.2) + '" fill="' + BKC.you + '"/></svg>';
+const KEY_OPP = '<svg viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="4.6" fill="' + BKC.opp + '"/></svg>';
+const KEY_FIRST = '<svg viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="4.6" fill="none" stroke="' + BKC.gold + '" stroke-width="1.7"/></svg>';
+const KEY_TREND = '<svg viewBox="0 0 18 12" aria-hidden="true"><path d="M1 9L17 3" stroke="' + BKC.ink2 + '" stroke-width="1.4" stroke-dasharray="4 3"/></svg>';
+const elIc = k => '<i class="el-ic" style="--c:' + EL_C[k] + '">' + CAT_ICON[k] + '</i>';
+function bkKey(S, first, trend){
+  return '<div class="bk-key"><span>' + KEY_YOU + 'You</span><span>' + KEY_OPP + esc(S.name) + '</span>' +
+    (first ? '<span class="k-first">' + KEY_FIRST + 'went first</span>' : '') + (trend ? '<span>' + KEY_TREND + 'trend</span>' : '') + '</div>';
+}
+
+/* ---- open / close ---- */
+function bookOpen(rival){
+  if(BK.open) return;
+  BK.open = true;
+  if(rival) BK.rival = rival;
+  BK.expand = ''; BK.form = false; BK.showAll = false; BK.tab = 'series'; BK.kind = 'all'; BK.last = 0; BK.avg = BK.elAvg = null;
+  if(BOOK.fresh) bookStore();                       /* the key is about to be shown: from here on it is this device's book */
+  if(BOOK.games.length && !BK.keepAsked){           /* ask the browser not to clear this site's data when it tidies up */
+    BK.keepAsked = true;
+    try { if(navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch(_e){}
+  }
+  $('book').classList.add('open');
+  bookRender();
+  if(Date.now() - BOOK.at > 30000) bookSyncSoon(300);
+  setTimeout(() => { try { $('bkClose').focus({preventScroll: true}); } catch(_e){} }, 0);
+}
+function bookClose(){
+  if(!BK.open) return;
+  BK.open = false; bkTipHide();
+  $('book').classList.remove('open');
+  lastFrameT = 0; poke();
+  bookMenus();
+}
+function bookChanged(){ bookMenus(); if(BK.open) bookRender(true); }
+/* the lines under the buttons that open the book */
+function bookMenus(){
+  const all = bookGames(), n = all.length, R = n ? bookRivals() : [];
+  const top = R[0], line = !n ? 'Every game you finish is kept here' :
+    n + ' game' + (n === 1 ? '' : 's') + (top ? ' · ' + top.wa + '–' + top.wb + ' v ' + top.name : '');
+  if($('stBookSub')) $('stBookSub').textContent = line;
+  if($('pBookV')) $('pBookV').textContent = line;
+}
+function bookSyncShown(){
+  const el = $('bkSync'); if(!el) return;
+  const ago = BOOK.at ? (Date.now() - BOOK.at < 90000 ? 'just now' : new Date(BOOK.at).toLocaleString(undefined, {month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit'})) : '';
+  el.textContent = BSYNC.state === 'busy' ? 'Saving to your room server…'
+    : BSYNC.state === 'ok' ? 'Kept on this device and on your room server · saved ' + ago
+    : BSYNC.state === 'old' ? 'Kept on this device. The room server needs its December update to carry the book to your other devices.'
+    : BSYNC.state === 'off' ? 'Kept on this device. The room server couldn’t be reached just now' + (ago ? ' (last saved ' + ago + ').' : '.')
+    : 'Kept on this device.';
+}
+
+/* ---- the page ---- */
+function bookRender(keep){
+  if(!BK.open) return;
+  const sc = $('bkScroll'), y = keep ? sc.scrollTop : 0;
+  const R = bookRivals();
+  if(!R.some(r => r.key === BK.rival)) BK.rival = R.length ? R[0].key : '';
+  $('bkRivals').innerHTML = R.map(r => '<button role="tab" class="bk-rv' + (r.key === BK.rival ? ' on' : '') + '" aria-selected="' + (r.key === BK.rival) +
+    '" data-rv="' + esc(r.key) + '">' + (r.bot ? '' : KEY_OPP) + '<span class="nm">' + esc(r.name) + '</span><span class="n">' + r.n + '</span></button>').join('');
+  bookNotices();
+  if(!BK.rival){
+    BK.S = null;
+    $('bkHero').innerHTML = '<div class="bk-empty"><h3>Nothing written down yet</h3><p>Finish a game against the bot or a friend and it appears here, ' +
+      'with every score by element. Games from the real table can be added by hand.</p></div>';
+    $('bkBar').innerHTML = '';
+  } else {
+    const all = bookSeries(BK.rival, 'all', 0);
+    if(BK.kind !== 'all' && (!all.nTable || all.nTable === all.all)) BK.kind = 'all';
+    BK.S = bookSeries(BK.rival, BK.kind, BK.last);
+    if(BK.last && BK.S.n < 3){ BK.last = 0; BK.S = bookSeries(BK.rival, BK.kind, 0); }
+    bookHero(BK.S); bookBar(BK.S, all);
+  }
+  bookBody();
+  sc.scrollTop = y;
+  bookSyncShown();
+}
+function bookNotices(){
+  let h = '';
+  if(BK.offer && BK.offer !== BOOK.key)
+    h += '<div class="bk-ask"><h4>Use the scorebook from your other device?</h4><p>This device joins that book' +
+      (BOOK.games.length ? '; the ' + BOOK.games.length + ' game' + (BOOK.games.length === 1 ? '' : 's') + ' already here go into it.' : '.') +
+      '</p><div class="btnrow"><button class="primary" data-act="offerYes">Use it</button><button data-act="offerNo">Not now</button></div></div>';
+  const pp = bookSetting('paper');
+  if(PAPER && pp !== 'B' && pp !== 'J' && pp !== 'none')
+    h += '<div class="bk-ask"><h4>The paper scorecards</h4><p>The 26 games from the score pads (8 nights, B v J) are in here, every element as written. ' +
+      'Which seat was yours?</p><div class="btnrow"><button class="primary" data-act="paper" data-v="B">I’m B</button>' +
+      '<button class="primary" data-act="paper" data-v="J">I’m J</button><button class="quiet" data-act="paper" data-v="none">Leave them out</button></div></div>';
+  $('bkNotice').innerHTML = h;
+}
+function bookHero(S){
+  const nm = S.name, n = S.n, el = $('bkHero');
+  if(!n){ el.innerHTML = '<div class="bk-empty"><h3>No games in this view</h3><p>Change the filter above to see the rest.</p></div>'; return; }
+  const paperOnly = S.games.every(r => r.paper), ns = S.sessions.length;
+  const wins = S.wa === S.wb ? 'level at ' + S.wa + ' win' + (S.wa === 1 ? '' : 's') + ' each' : (S.wa > S.wb ? 'you lead' : nm + ' leads') + ' ' + Math.max(S.wa, S.wb) + '–' + Math.min(S.wa, S.wb);
+  const pts = S.sumA === S.sumB ? 'level on points at ' + fN(S.sumA) : (S.sumA > S.sumB ? 'you are' : nm + ' is') + ' ahead on points, ' + fN(Math.max(S.sumA, S.sumB)) + ' to ' + fN(Math.min(S.sumA, S.sumB));
+  const lastN = S.win.slice(-12);
+  let st = 0; const lw = S.win[n - 1];
+  for(let i = n - 1; i >= 0 && S.win[i] === lw; i--) st++;
+  const fk = S.first.filter(f => f >= 0).length, fw = S.win.filter((w, i) => S.first[i] >= 0 && w === S.first[i]).length;
+  const tile = (l, v, sub) => '<div class="bk-tile"><span class="l">' + l + '</span><b>' + v + '</b>' + (sub ? '<span class="s">' + sub + '</span>' : '') + '</div>';
+  el.innerHTML =
+    '<div class="bk-vs"><span class="s you">' + KEY_YOU + '<span class="nm">You</span></span><b>' + S.wa + '</b><span class="dash">–</span><b>' + S.wb +
+    '</b><span class="s opp"><span class="nm">' + esc(nm) + '</span>' + KEY_OPP + '</span></div>' +
+    '<p class="bk-line">' + n + ' game' + (n === 1 ? '' : 's') + (ns > 1 ? ' over ' + ns + (paperOnly ? ' nights' : ' days') : '') + ' · ' + esc(wins) +
+    (S.dr ? ' · ' + S.dr + ' drawn' : '') + ' · ' + esc(pts) + '</p>' +
+    '<div class="bk-run" role="img" aria-label="Most recent results: ' + lastN.map(w => w === 0 ? 'won' : w === 1 ? 'lost' : 'drew').join(', ') + '"><span>Last ' + lastN.length + '</span>' +
+    lastN.map(w => w === 0 ? KEY_YOU : w === 1 ? KEY_OPP : '<svg viewBox="0 0 12 12"><path d="M3 6h6" stroke="#f7eed6" stroke-width="2" stroke-linecap="round"/></svg>').join('') + '</div>' +
+    '<div class="bk-tiles">' +
+      tile('Your average', f1(S.sumA / n), 'best ' + Math.max.apply(null, S.A) + ' · low ' + Math.min.apply(null, S.A)) +
+      tile(esc(poss(nm)) + ' average', f1(S.sumB / n), 'best ' + Math.max.apply(null, S.B) + ' · low ' + Math.min.apply(null, S.B)) +
+      tile('Going first', fk ? fw + ' of ' + fk : '–', fk ? 'won by the starter' : 'not recorded') +
+      tile('Latest run', lw === -1 ? 'Draw' : st + ' in a row', lw === 0 ? 'to you' : lw === 1 ? 'to ' + esc(nm) : '') +
+    '</div>';
+}
+function bookBar(S, all){
+  const tabs = [['series', 'Series'], ['elements', 'Elements'], ['tend', 'Tendencies'], ['games', 'Games']];
+  let h = '<div class="bk-tabwrap"><div class="bk-tabs" role="tablist">' + tabs.map(([k, l]) => '<button role="tab" data-tab="' + k + '" aria-selected="' + (BK.tab === k) + '" class="' +
+    (BK.tab === k ? 'on' : '') + '">' + l + '</button>').join('') + '</div></div>';
+  const mixed = all.nTable > 0 && all.nTable < all.all, long = (BK.kind === 'all' ? all.all : BK.kind === 'table' ? all.nTable : all.all - all.nTable) > 12;
+  if(mixed || long){
+    h += '<div class="bk-filters">';
+    if(mixed) h += '<div class="seg" role="group" aria-label="Where the games were played">' + [['all', 'All'], ['screen', 'On screen'], ['table', 'Tabletop']].map(([k, l]) =>
+      '<button data-kind="' + k + '" aria-pressed="' + (BK.kind === k) + '">' + l + '</button>').join('') + '</div>';
+    if(long) h += '<div class="seg" role="group" aria-label="How many games">' + [[0, 'All games'], [10, 'Last 10'], [25, 'Last 25']].filter(([k]) => !k || k < all.all).map(([k, l]) =>
+      '<button data-last="' + k + '" aria-pressed="' + (BK.last === k) + '">' + l + '</button>').join('') + '</div>';
+    h += '</div>';
+  }
+  $('bkBar').innerHTML = h;
+}
+const card = (title, body, extra, note) => '<article class="bk-card"><header><h3>' + title + '</h3>' + (extra || '') + '</header>' + body +
+  (note ? '<p class="bk-note">' + note + '</p>' : '') + '</article>';
+const plot = id => '<div class="bk-plot" data-draw="' + id + '"></div>';
+const argmax = a => a.reduce((b, v, i) => v > a[b] ? i : b, 0), argmin = a => a.reduce((b, v, i) => v < a[b] ? i : b, 0);
+function bookBody(){
+  const S = BK.S, el = $('bkBody');
+  BK.charts = {}; bkTipHide();
+  if(BK.tab === 'games' || !S || !S.n){ el.innerHTML = bookGamesTab(S); bookFormWire(); return; }
+  if(S.n < 2){
+    el.innerHTML = '<div class="bk-empty"><h3>One game so far</h3><p>The charts start with the second game against ' + esc(S.name) + '. The score is in Games.</p></div>';
+    return;
+  }
+  const nm = esc(S.name), n = S.n, M = S.A.map((v, i) => v - S.B[i]);
+  let h = '';
+  /* each game, or a running average: the book picks the one that reads at this length until the player picks */
+  const w = bookWin(n), avgOn = n >= 5 && (BK.avg === null ? n > 40 : BK.avg), elAvgOn = n >= 5 && (BK.elAvg === null ? n > 30 : BK.elAvg);
+  const avgSeg = (attr, on) => n >= 5 ? '<div class="seg sm" role="group" aria-label="What to plot"><button data-' + attr + '="0" aria-pressed="' + !on +
+    '">Each game</button><button data-' + attr + '="1" aria-pressed="' + on + '">' + w + '-game average</button></div>' : '';
+  BK.avgOn = avgOn; BK.elAvgOn = elAvgOn;
+  if(BK.tab === 'series'){
+    const iA = argmax(S.A), iB = argmax(S.B), close = M.filter(v => Math.abs(v) <= 5).length;
+    let flips = 0, lead = 0, a = 0, b = 0;
+    S.win.forEach(w => { if(w === 0) a++; else if(w === 1) b++; const l = a > b ? 1 : b > a ? -1 : 0; if(l && lead && l !== lead) flips++; if(l) lead = l; });
+    const sorted = M.map(Math.abs).sort((x, y) => x - y), med = sorted.length % 2 ? sorted[(sorted.length - 1) / 2] : (sorted[sorted.length / 2 - 1] + sorted[sorted.length / 2]) / 2;
+    h += card('Scores, game by game', bkKey(S, !avgOn && S.first.some(f => f >= 0)) + plot('totals'), avgSeg('avg', avgOn),
+      'Highest: you ' + S.A[iA] + ' (game ' + S.num[iA] + '), ' + nm + ' ' + S.B[iB] + ' (game ' + S.num[iB] + ').');
+    h += card('The race', bkKey(S) + plot('race'), '', 'Wins as they piled up. The lead has changed hands ' + (flips === 1 ? 'once' : flips + ' times') + '.');
+    h += card('By how much', bkKey(S) + plot('margins'), '', 'Up: your wins. Down: ' + nm + '’s. Half the games were decided by ' + f1(med) + ' or less; ' + close + ' of ' + n + ' by 5 or less.');
+  } else if(BK.tab === 'elements'){
+    h += card('Points by element, all games', '<div class="tugs">' + EL.map((k, e) => {
+      const a = S.elA[e], b = S.elB[e], sh = a + b ? a / (a + b) * 100 : 50;
+      return '<div class="tug"><span class="k">' + elIc(k) + k + '</span><b class="a' + (a > b ? ' lead' : '') + '">' + fN(a) + '</b>' +
+        '<span class="bar" role="img" aria-label="' + k + ': you ' + a + ', ' + nm + ' ' + b + '"><i class="ya" style="width:' + sh.toFixed(1) + '%"></i><i class="yb"></i></span>' +
+        '<b class="b' + (b > a ? ' lead' : '') + '">' + fN(b) + '</b></div>'; }).join('') + '</div>', bkKey(S),
+      'Each bar splits that element’s points between you; the notch is an even split.');
+    h += '<article class="bk-card"><header><h3>Each element over time</h3>' + avgSeg('elavg', elAvgOn) + '</header>' + bkKey(S, false, n >= 3) + '<div class="el-grid">' + EL.map((k, e) => {
+      const d = S.elA[e] - S.elB[e];
+      return '<section class="el-panel"><h4>' + elIc(k) + k + '<span class="lead-tag">' + (d ? (d > 0 ? 'You' : nm) + ' +' + Math.abs(d) : 'Level') + '</span></h4>' + plot('el' + e) + '</section>'; }).join('') +
+      '</div></article>';
+    h += card('Element by element, game by game', bkKey(S) + plot('battles'), '',
+      'A column up is an element you took in that game, down one ' + nm + ' took; its height is by how much. On the right, elements won: you–' + nm + '.');
+  } else {
+    const fa = S.games.map((r, i) => i).filter(i => S.first[i] === 0), fb = S.games.map((r, i) => i).filter(i => S.first[i] === 1);
+    const avg = (idx, arr) => idx.length ? f1(mean(idx.map(i => arr[i]))) : '–', wonBy = (idx, who) => idx.filter(i => S.win[i] === who).length;
+    h += card('Fingerprints', bkKey(S) + '<div class="bk-two"><div>' + plot('radar') + '</div><div>' + plot('dumb') + '</div></div>', '',
+      'Average points a game from each element. On the wheel each spoke is scaled to whoever scores more there, so the shapes show where each of you leans; the bars give the figures and the gap.');
+    if(Math.min(S.wa, S.wb) >= 2)
+      h += card('What wins games', '<div class="bk-two"><div><h4 class="sub">' + KEY_YOU + 'You: wins less losses</h4>' + plot('recA') + '</div><div><h4 class="sub">' + KEY_OPP + nm + ': wins less losses</h4>' + plot('recB') + '</div></div>', '',
+        'For each player, the average from an element in games they won, less the average in games they lost (' + S.wa + ' wins to ' + S.wb + '). A long bar is an element that came with the wins.');
+    if(n >= 12){ const hf = Math.floor(n / 2);
+      h += card('Then and now', '<div class="bk-two"><div><h4 class="sub">' + KEY_YOU + 'You: later less earlier</h4>' + plot('driftA') + '</div><div><h4 class="sub">' + KEY_OPP + nm + ': later less earlier</h4>' + plot('driftB') + '</div></div>', '',
+        'Average points a game in the later half (games ' + S.num[n - hf] + '–' + S.num[n - 1] + ') less the earlier half (' + S.num[0] + '–' + S.num[hf - 1] + '). A bar to the right is scoring that has grown; to the left, faded.'); }
+    if(n >= 8) h += card('Points pile and pay-off', plot('payoff'), '',
+      'Left: how much of all the scoring the element is. Right: how closely winning that element went with winning the game (correlation of its margin with the game’s margin, ' + n + ' games; below zero, it went with losing).');
+    h += card('Consistency', bkKey(S) + plot('strip'), '', 'Every total as a mark; the bar is the average and the band one standard deviation either side. You: ' +
+      f1(mean(S.A)) + ' ± ' + f1(sdev(S.A)) + ' · ' + nm + ': ' + f1(mean(S.B)) + ' ± ' + f1(sdev(S.B)) + '.');
+    if(fa.length + fb.length)
+      h += card('Going first', '<table class="bk-mini"><thead><tr><th></th><th>Games</th><th>You won</th><th>Your avg</th><th>' + nm + ' avg</th></tr></thead><tbody>' +
+        '<tr><th>You went first</th><td>' + fa.length + '</td><td>' + wonBy(fa, 0) + '</td><td>' + avg(fa, S.A) + '</td><td>' + avg(fa, S.B) + '</td></tr>' +
+        '<tr><th>' + nm + ' went first</th><td>' + fb.length + '</td><td>' + wonBy(fb, 0) + '</td><td>' + avg(fb, S.A) + '</td><td>' + avg(fb, S.B) + '</td></tr></tbody></table>', '',
+        'The starter won ' + (wonBy(fa, 0) + wonBy(fb, 1)) + ' of ' + (fa.length + fb.length) + '.');
+    h += card('Habits and records', '<dl class="bk-facts">' + bookFacts(S).map(([l, v]) => '<div><dt>' + l + '</dt><dd>' + v + '</dd></div>').join('') + '</dl>');
+  }
+  el.innerHTML = h;
+  bookDraw();
+}
+function bookFacts(S){
+  const nm = esc(S.name), n = S.n, M = S.A.map((v, i) => v - S.B[i]), out = [], who = w => w === 0 ? 'You' : nm, gm = i => 'game ' + S.num[i];
+  const iBig = argmax(M.map(Math.abs)), iClose = argmin(M.map(Math.abs));
+  out.push(['Biggest win', who(M[iBig] > 0 ? 0 : 1) + ' by ' + Math.abs(M[iBig]) + ', ' + gm(iBig)]);
+  out.push(['Closest game', (M[iClose] ? 'by ' + Math.abs(M[iClose]) : 'level on points') + ', ' + gm(iClose)]);
+  const run = w => { let best = 0, cur = 0, at = 0; S.win.forEach((x, i) => { cur = x === w ? cur + 1 : 0; if(cur > best){ best = cur; at = i; } }); return [best, at]; };
+  const ra = run(0), rb = run(1);
+  if(ra[0] > 1 || rb[0] > 1) out.push(['Longest run', ra[0] >= rb[0] ? 'You, ' + ra[0] + ' in a row (to ' + gm(ra[1]) + ')' : nm + ', ' + rb[0] + ' in a row (to ' + gm(rb[1]) + ')']);
+  const comb = S.A.map((v, i) => v + S.B[i]), cf = n >= 8 ? linfit(comb) : null;
+  if(cf) out.push(['Combined scoring', Math.abs(cf.m) < 0.15 ? 'Holding steady around ' + f1(mean(comb)) + ' a game' : (cf.m > 0 ? 'Rising ' : 'Falling ') + f1(Math.abs(cf.m)) + ' a game across the series']);
+  EL.forEach((k, e) => {
+    const A = S.games.map(r => r.a[e]), B = S.games.map(r => r.b[e]), ia = argmax(A), ib = argmax(B);
+    out.push([elIc(k) + 'Most ' + k.toLowerCase(), A[ia] >= B[ib] ? 'You, ' + A[ia] + ' in ' + gm(ia) : nm + ', ' + B[ib] + ' in ' + gm(ib)]);
+  });
+  /* what happens when an element scores nothing */
+  [[0, 'You'], [1, nm]].forEach(([w, label]) => EL.forEach((k, e) => {
+    const z = S.games.map((r, i) => i).filter(i => (w ? S.games[i].b : S.games[i].a)[e] === 0);
+    if(z.length >= 3){ const won = z.filter(i => S.win[i] === w).length;
+      out.push([elIc(k) + label + ' with no ' + k.toLowerCase(), z.length + ' games: won ' + won + ', lost ' + (z.length - won - z.filter(i => S.win[i] === -1).length)]); }
+  }));
+  const dig = S.games.filter(r => r.xa && r.xb);
+  if(dig.length){
+    out.push(['Cubes settled a game', 'You ' + f1(mean(dig.map(r => r.xa[0]))) + ' · ' + nm + ' ' + f1(mean(dig.map(r => r.xb[0]))) + ' (' + dig.length + ' on screen)']);
+    out.push(['Animal cards finished', 'You ' + dig.reduce((p, r) => p + r.xa[2], 0) + ' of ' + dig.reduce((p, r) => p + r.xa[1], 0) + ' taken · ' + nm + ' ' +
+      dig.reduce((p, r) => p + r.xb[2], 0) + ' of ' + dig.reduce((p, r) => p + r.xb[1], 0)]);
+    const tally = {};
+    dig.forEach(r => (r.ca || []).forEach(([ci, pl]) => { const d = H.CARD_DEFS[ci]; if(!d) return; const t = tally[d.nm] || (tally[d.nm] = {n: 0, pts: 0});
+      t.n++; t.pts += pl > 0 ? d.lad[Math.min(pl, d.n) - 1] : 0; }));
+    const fav = Object.keys(tally).sort((x, y) => tally[y].n - tally[x].n || tally[y].pts - tally[x].pts).slice(0, 3);
+    if(fav.length) out.push(['Your most-taken cards', fav.map(k => esc(spaced(k)) + ' ×' + tally[k].n + ' (' + f1(tally[k].pts / tally[k].n) + ' pts each)').join(' · ')]);
+  }
+  return out;
+}
+function bookDraw(){
+  const S = BK.S; if(!S) return;
+  document.querySelectorAll('#bkBody .bk-plot').forEach(el => {
+    const W = Math.max(240, Math.floor(el.clientWidth)), id = el.dataset.draw;
+    el.innerHTML = id === 'totals' ? chTotals(S, W, BK.avgOn) : id === 'race' ? chRace(S, W) : id === 'margins' ? chMargins(S, W)
+      : id === 'battles' ? chBattles(S, W) : id === 'radar' ? chRadar(S, W) : id === 'dumb' ? chLean(S, W)
+      : id === 'recA' ? chRecipe(S, W, 0) : id === 'recB' ? chRecipe(S, W, 1) : id === 'driftA' ? chRecipe(S, W, 0, 'drift') : id === 'driftB' ? chRecipe(S, W, 1, 'drift')
+      : id === 'payoff' ? chPayoff(S, W) : id === 'strip' ? chStrip(S, W)
+      : id.slice(0, 2) === 'el' ? chElement(S, W, +id.slice(2), BK.elAvgOn) : '';
+  });
+  const kf = document.querySelector('#bkBody .k-first');   /* the key only names what this width had room to draw */
+  if(kf) kf.hidden = !(BK.charts.totals && BK.charts.totals.marks);
+  BK.w = $('bkBody').clientWidth;
+}
+
+/* ---- the Games page: the table behind every chart, and games typed in from the table ---- */
+function bookGamesTab(S){
+  let h = '';
+  h += '<div class="bk-actions"><button class="primary" data-act="form">' + (BK.form ? 'Close the form' : 'Add a tabletop game') + '</button></div>';
+  if(BK.form) h += bookFormHTML(S);
+  if(S && S.n){
+    const nm = esc(S.name), rows = S.games.map((r, i) => i).reverse(), cut = BK.showAll ? rows : rows.slice(0, 40);
+    h += '<article class="bk-card flush"><table class="bk-table"><thead><tr><th class="num">#</th><th>When</th><th class="num">You</th><th class="num">' + nm +
+      '</th><th class="num">±</th></tr></thead><tbody>' + cut.map(i => {
+        const r = S.games[i], d = S.A[i] - S.B[i], open = BK.expand === r.id;
+        const when = r.paper ? 'Night ' + r.nt : r.t ? new Date(r.t).toLocaleDateString(undefined, {month: 'short', day: 'numeric', year: '2-digit'}) : '–';
+        let row = '<tr class="g' + (open ? ' open' : '') + '" data-g="' + esc(r.id) + '" tabindex="0" aria-expanded="' + open + '"><td class="num">' + S.num[i] + '</td><td>' + when +
+          '<span class="src">' + (r.k === 'table' ? 'table' : r.k === 'solo' ? 'bot' : 'room') + '</span></td>' +
+          '<td class="num' + (S.win[i] === 0 ? ' won' : '') + '">' + (S.first[i] === 0 ? '<i class="fst" title="went first"></i>' : '') + S.A[i] + '</td>' +
+          '<td class="num' + (S.win[i] === 1 ? ' won' : '') + '">' + (S.first[i] === 1 ? '<i class="fst" title="went first"></i>' : '') + S.B[i] + '</td>' +
+          '<td class="num d">' + (d > 0 ? '+' : d < 0 ? '−' : '') + Math.abs(d) + '</td></tr>';
+        if(open){
+          const bits = [r.paper ? 'From the paper scorecards' : r.k === 'table' ? 'Typed in from the table' : r.k === 'solo' ? 'Against the bot' : 'Room ' + esc(r.room || '')];
+          if(r.n) bits.push(r.n + ' turns each'); if(r.ms) bits.push(fmtTime(r.ms)); if(r.seed !== undefined) bits.push('seed ' + r.seed);
+          if(r.rr) bits.push(r.rr + ' reroll' + (r.rr === 1 ? '' : 's')); if(r.xa) bits.push('cubes ' + r.xa[0] + '–' + r.xb[0]);
+          if(S.win[i] === -1) bits.push('a draw'); else if(!d) bits.push((S.win[i] === 0 ? 'you' : nm) + ' won on cubes');
+          row += '<tr class="x"><td colspan="5"><div class="six">' + EL.map((k, e) => '<span' + (r.a[e] > r.b[e] ? ' class="a"' : r.b[e] > r.a[e] ? ' class="b"' : '') + '>' + elIc(k) +
+            '<b>' + r.a[e] + '</b>–<b>' + r.b[e] + '</b></span>').join('') + '</div><p class="meta">' + bits.join(' · ') +
+            (r.paper ? '' : ' <button class="quiet rm" data-act="rm" data-id="' + esc(r.id) + '">Remove</button>') + '</p></td></tr>';
+        }
+        return row; }).join('') + '</tbody></table>' +
+      (rows.length > cut.length ? '<div class="bk-actions"><button data-act="all">Show all ' + rows.length + ' games</button></div>' : '') + '</article>';
+  }
+  /* the paper pads, other names for the same rival, and this book on other devices */
+  const pp = bookSetting('paper');
+  if(PAPER && (pp === 'B' || pp === 'J' || pp === 'none'))
+    h += card('The paper scorecards', '<p class="bk-p">' + (pp === 'none' ? 'Left out of this book.' : '26 games over 8 nights, as written on the pads. You are ' + pp + '.') +
+      '</p><div class="btnrow">' + (pp === 'none' ? '<button data-act="paper" data-v="B">I’m B</button><button data-act="paper" data-v="J">I’m J</button>'
+        : '<button data-act="paper" data-v="' + (pp === 'B' ? 'J' : 'B') + '">I’m ' + (pp === 'B' ? 'J' : 'B') + ' instead</button><button class="quiet" data-act="paper" data-v="none">Leave them out</button>') + '</div>');
+  const humans = bookRivals().filter(r => !r.bot);
+  if(S && !S.bot && humans.length > 1)
+    h += card('Same person, another name?', '<p class="bk-p">Games are grouped by the name your opponent used. If ' + esc(S.name) + ' also appears under another name, put the two together.</p>' +
+      '<div class="btnrow"><select id="bkMerge" aria-label="The other name">' + humans.filter(r => r.key !== S.key).map(r => '<option value="' + esc(r.key) + '">' + esc(r.name) + ' (' + r.n + ')</option>').join('') +
+      '</select><button data-act="merge">Combine with ' + esc(S.name) + '</button></div>');
+  const link = bookLink();
+  const safe = BSYNC.state === 'ok' || (BOOK.srv && BOOK.rev > 0);       /* the room server holds a copy under the key */
+  h += card('This book on your other devices', '<p class="bk-p">The book is saved under a private key. Open it on a phone or tablet and that device shares this book.' +
+    (safe ? ' Keep the key somewhere safe too: if this browser ever clears the game’s data, the key brings the book back.' : '') + '</p>' +
+    '<div class="btnrow">' + (link ? '<button data-act="share">Send the link</button>' : '') + '<button data-act="copykey">Copy the key</button></div>' +
+    '<form class="bk-keyform" id="bkKeyForm"><input id="bkKeyIn" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Paste a key from another device" aria-label="A scorebook key from another device">' +
+    '<button type="submit">Use it</button></form>' +
+    '<div class="btnrow"><button class="quiet" data-act="export">Save a copy (.json)</button></div>');
+  return h;
+}
+function bookFormHTML(S){
+  const humans = bookRivals().filter(r => !r.bot), cur = S && !S.bot ? S.key : (humans[0] ? humans[0].key : '');
+  const d = new Date(), iso = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  return '<form class="bk-card bk-form" id="bkForm" autocomplete="off"><header><h3>A game from the table</h3></header>' +
+    '<div class="bf-top"><label>Against<select id="bfOpp">' + humans.map(r => '<option value="' + esc(r.name) + '"' + (r.key === cur ? ' selected' : '') + '>' + esc(r.name) + '</option>').join('') +
+    '<option value="">Someone new…</option></select></label>' +
+    '<label id="bfNameL"' + (humans.length ? ' hidden' : '') + '>Their name<input id="bfName" maxlength="24" autocapitalize="words" placeholder="Name"></label>' +
+    '<label>Played on<input id="bfDate" type="date" value="' + iso + '" max="' + iso + '"></label></div>' +
+    '<div class="bf-first"><span>Went first</span><div class="seg" role="group" aria-label="Who went first">' +
+    '<button type="button" data-first="0" aria-pressed="false">You</button><button type="button" data-first="1" aria-pressed="false">Them</button><button type="button" data-first="-1" aria-pressed="true">Not sure</button></div></div>' +
+    '<table class="bf-grid"><thead><tr><th></th><th>You</th><th>Them</th></tr></thead><tbody>' +
+    EL.map((k, e) => '<tr><th>' + elIc(k) + k + '</th><td><input class="bf-n" data-s="a" data-e="' + e + '" type="number" inputmode="numeric" min="0" max="199" step="1" aria-label="Your ' + k.toLowerCase() + '"></td>' +
+      '<td><input class="bf-n" data-s="b" data-e="' + e + '" type="number" inputmode="numeric" min="0" max="199" step="1" aria-label="Their ' + k.toLowerCase() + '"></td></tr>').join('') +
+    '</tbody><tfoot><tr><th>Total</th><td id="bfTa">0</td><td id="bfTb">0</td></tr></tfoot></table>' +
+    '<div class="bf-first" id="bfTie" hidden><span>Level on points. More cubes settled:</span><div class="seg" role="group" aria-label="Who settled more cubes">' +
+    '<button type="button" data-tie="0" aria-pressed="false">You</button><button type="button" data-tie="1" aria-pressed="false">Them</button><button type="button" data-tie="-1" aria-pressed="true">Even</button></div></div>' +
+    '<p class="st-msg" id="bfMsg" role="status"></p>' +
+    '<div class="btnrow end"><button type="button" data-act="form">Cancel</button><button class="primary" type="submit">Save the game</button></div></form>';
+}
+function bookFormWire(){
+  const f = $('bkForm');
+  if(f){
+    const opp = $('bfOpp'), nameL = $('bfNameL'), totals = () => {
+      const t = {a: 0, b: 0};
+      f.querySelectorAll('.bf-n').forEach(i => { t[i.dataset.s] += Math.max(0, parseInt(i.value, 10) || 0); });
+      $('bfTa').textContent = t.a; $('bfTb').textContent = t.b;
+      $('bfTie').hidden = !(t.a === t.b && t.a > 0);
+      return t;
+    };
+    opp.onchange = () => { nameL.hidden = opp.value !== ''; if(!nameL.hidden) $('bfName').focus(); };
+    f.addEventListener('input', totals);
+    f.querySelectorAll('.seg').forEach(seg => seg.addEventListener('click', e => {
+      const b = e.target.closest('button'); if(!b) return;
+      seg.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+    }));
+    f.addEventListener('submit', e => {
+      e.preventDefault();
+      const name = (opp.value || $('bfName').value).replace(/\s+/g, ' ').trim().slice(0, 24), msg = $('bfMsg');
+      const a = [0, 0, 0, 0, 0, 0], b = [0, 0, 0, 0, 0, 0]; let filled = 0, bad = false;
+      f.querySelectorAll('.bf-n').forEach(i => { if(i.value !== '') filled++; const v = parseInt(i.value, 10) || 0;
+        if(v < 0 || v > 199) bad = true; (i.dataset.s === 'a' ? a : b)[+i.dataset.e] = Math.max(0, v); });
+      if(!name){ msg.textContent = 'Add the name of who you played.'; return; }
+      if(normName(name) === 'bot'){ msg.textContent = 'Games against the bot are written down by the game itself.'; return; }
+      if(bad){ msg.textContent = 'Scores run from 0 to 199.'; return; }
+      if(!filled || sum6(a) + sum6(b) === 0){ msg.textContent = 'Fill in the scores from the pad; leave an element blank for 0.'; return; }
+      const pick = sel => { const x = f.querySelector(sel + '[aria-pressed="true"]'); return x ? +x.dataset[sel.indexOf('first') > 0 ? 'first' : 'tie'] : -1; };
+      const ta = sum6(a), tb = sum6(b), tie = pick('[data-tie]');
+      /* that evening, after any games already written down for it */
+      const dv = $('bfDate').value, parts = dv ? dv.split('-').map(Number) : null, now = new Date();
+      let t = parts ? new Date(parts[0], parts[1] - 1, parts[2], 20, 0, 0).getTime() : Date.now();
+      if(parts && parts[0] === now.getFullYear() && parts[1] - 1 === now.getMonth() && parts[2] === now.getDate()) t = Math.min(t, Date.now());
+      const same = BOOK.games.filter(r => r.k === 'table' && r.t && dayKey(r.t) === dayKey(t));
+      if(same.length) t = Math.max(t, Math.max.apply(null, same.map(r => r.t)) + 60000);
+      const rec = {id: 't' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), t, k: 'table', o: name, me: lsGet('h3d.mp.name') || 'You',
+        a, b, f: pick('[data-first]'), w: ta > tb ? 0 : tb > ta ? 1 : tie};
+      BK.form = false; BK.rival = normName(name); BK.kind = 'all'; BK.last = 0;
+      bookAdd(rec);
+      BK.rival = rivalKeyOf(rec); bookRender();
+      toast('Written down: ' + ta + '–' + tb + ' v ' + name);
+    });
+  }
+  const kf = $('bkKeyForm');
+  if(kf) kf.addEventListener('submit', e => {
+    e.preventDefault();
+    const v = $('bkKeyIn').value.trim().replace(/^.*book=/, '');
+    if(bookUseKey(v)){ toast('This device now shares that scorebook'); bookRender(); }
+    else toast('That doesn’t look like a scorebook key');
+  });
+}
+
+/* ---- taps ---- */
+$('book').addEventListener('click', e => {
+  if(e.target.id === 'book'){ bookClose(); return; }
+  const t = e.target.closest('[data-rv],[data-tab],[data-kind],[data-last],[data-avg],[data-elavg],[data-act],tr.g');
+  if(!t) return;
+  if(t.dataset.rv !== undefined){ BK.rival = t.dataset.rv; BK.kind = 'all'; BK.last = 0; BK.expand = ''; BK.form = false; bookRender(); }
+  else if(t.dataset.tab){ BK.tab = t.dataset.tab; BK.form = false; bookRender(true); }
+  else if(t.dataset.kind){ BK.kind = t.dataset.kind; BK.last = 0; bookRender(true); }
+  else if(t.dataset.last !== undefined){ BK.last = +t.dataset.last; bookRender(true); }
+  else if(t.dataset.avg !== undefined){ BK.avg = t.dataset.avg === '1'; bookRender(true); }
+  else if(t.dataset.elavg !== undefined){ BK.elAvg = t.dataset.elavg === '1'; bookRender(true); }
+  else if(t.matches('tr.g')){ BK.expand = BK.expand === t.dataset.g ? '' : t.dataset.g; bookRender(true); }
+  else bookAct(t.dataset.act, t);
+});
+$('book').addEventListener('keydown', e => {
+  if((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('tr.g')){ e.preventDefault(); e.target.click(); }
+});
+let rmArmed = '';
+async function bookAct(act, t){
+  if(act === 'form'){ BK.form = !BK.form; BK.tab = 'games'; bookRender(!BK.form); if(BK.form) $('bkScroll').scrollTop = Math.max(0, $('bkBody').offsetTop - 60); }
+  else if(act === 'all'){ BK.showAll = true; bookRender(true); }
+  else if(act === 'rm'){                                   /* two taps, as for leaving a room */
+    if(rmArmed !== t.dataset.id){ rmArmed = t.dataset.id; t.textContent = 'Tap again to remove'; t.classList.add('armed');
+      setTimeout(() => { if(rmArmed === t.dataset.id){ rmArmed = ''; if(t.isConnected){ t.textContent = 'Remove'; t.classList.remove('armed'); } } }, 3000); return; }
+    rmArmed = ''; BK.expand = '';
+    if(bookRemove(t.dataset.id)) toast('Game removed from the book');
+  }
+  else if(act === 'paper'){ bookSet({paper: t.dataset.v}); if(t.dataset.v !== 'none') BK.rival = normName(t.dataset.v === 'B' ? 'J' : 'B'); bookChanged(); }
+  else if(act === 'merge'){
+    const sel = $('bkMerge'); if(!sel || !BK.S) return;
+    const al = Object.assign({}, bookSetting('alias') || {}); al[sel.value] = BK.S.key;
+    bookSet({alias: al}); toast('Combined'); bookChanged();
+  }
+  else if(act === 'offerYes'){ const k = BK.offer; BK.offer = ''; if(bookUseKey(k)) toast('This device now shares that scorebook'); bookRender(); }
+  else if(act === 'offerNo'){ BK.offer = ''; bookRender(); }
+  else if(act === 'copykey'){
+    try { await navigator.clipboard.writeText(BOOK.key); toast('Key copied — paste it into the scorebook on your other device'); }
+    catch(_e){ const i = $('bkKeyIn'); if(i){ i.value = BOOK.key; i.select(); } toast('Copy the key from the box'); }
+  }
+  else if(act === 'share'){
+    const url = bookLink();
+    if(navigator.share){ try { await navigator.share({title: 'Harmonies scorebook', text: 'My Harmonies scorebook — open this on my other device', url}); return; } catch(err){ if(err && err.name === 'AbortError') return; } }
+    try { await navigator.clipboard.writeText(url); toast('Link copied — open it on your other device'); } catch(_e){ toast('Copy the key instead'); }
+  }
+  else if(act === 'export'){
+    const blob = new Blob([JSON.stringify({harmoniesScorebook: 1, saved: new Date().toISOString(), paper: bookSetting('paper') || '', games: bookGames()}, null, 1)], {type: 'application/json'});
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'harmonies-scorebook.json';
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  }
+}
+$('bkClose').addEventListener('click', bookClose);
+$('stBook').addEventListener('click', () => bookOpen());
+$('pBook').addEventListener('click', () => { closePause(); bookOpen(MP.on && MP.opp ? rivalKeyOf({k: 'room', o: MP.opp}) : ''); });
+$('ovBook').addEventListener('click', () => { const D = sumData; bookOpen(D ? (D.mp ? rivalKeyOf({k: 'room', o: D.opp}) : '~bot') : ''); });
+
+/* ---- the reading line: point at a game (or tap it) and every chart on the page answers ---- */
+function bkTipShow(tip, x, y){
+  const el = $('bkTip'), box = $('bkSheet').getBoundingClientRect();
+  el.textContent = '';
+  const add = (tag, cls, txt) => { const n = document.createElement(tag); if(cls) n.className = cls; if(txt !== undefined) n.textContent = txt; el.appendChild(n); return n; };
+  if(tip.title) add('div', 'tt-h', tip.title);
+  (tip.rows || []).forEach(([col, val, lab]) => { const r = add('div', 'tt-r'); const k = document.createElement('i'); k.style.background = col; r.appendChild(k);
+    const b = document.createElement('b'); b.textContent = val; r.appendChild(b); if(lab){ const s = document.createElement('span'); s.textContent = lab; r.appendChild(s); } });
+  if(tip.foot) add('div', 'tt-f', tip.foot);
+  el.classList.add('on');
+  const w = el.offsetWidth, h = el.offsetHeight;
+  let lx = x - box.left - w / 2, ly = y - box.top - h - 14;
+  lx = Math.max(6, Math.min(box.width - w - 6, lx));
+  if(ly < 6) ly = Math.min(box.height - h - 6, y - box.top + 18);
+  el.style.left = Math.round(lx) + 'px'; el.style.top = Math.round(ly) + 'px';
+}
+function bkTipHide(){
+  const el = $('bkTip'); if(el) el.classList.remove('on');
+  document.querySelectorAll('#bkBody .xh').forEach(l => l.setAttribute('visibility', 'hidden'));
+  BK.tipCh = ''; BK.tipI = -1;
+}
+function bkTipAtGame(svg, i, y){
+  const C = BK.charts[svg.dataset.ch]; if(!C || !C.F.n) return;
+  i = Math.max(0, Math.min(C.F.n - 1, i));
+  const r = svg.getBoundingClientRect(), k = r.width / C.F.W, xh = svg.querySelector('.xh');
+  document.querySelectorAll('#bkBody .xh').forEach(l => { if(l !== xh) l.setAttribute('visibility', 'hidden'); });
+  if(xh){ xh.setAttribute('x1', f1(C.F.bx(i))); xh.setAttribute('x2', f1(C.F.bx(i))); xh.setAttribute('visibility', 'visible'); }
+  BK.tipCh = svg.dataset.ch; BK.tipI = i;
+  bkTipShow(C.tip(i), r.left + C.F.bx(i) * k, y === undefined ? r.top + C.F.y0 * k : y);
+}
+function bkPoint(e){
+  const svg = e.target.closest && e.target.closest('svg[data-ch]');
+  if(svg){
+    const C = BK.charts[svg.dataset.ch]; if(!C) return;
+    const r = svg.getBoundingClientRect(), x = (e.clientX - r.left) * C.F.W / r.width;
+    bkTipAtGame(svg, Math.floor((x - C.F.x0) / C.F.bw), Math.min(e.clientY, r.top + C.F.y0 * r.width / C.F.W + 30));
+    return;
+  }
+  const m = e.target.closest && e.target.closest('[data-tip]');
+  if(m){
+    const L = m.getAttribute('data-tip').split('\n'), rows = L.slice(1).map(l => { const p = l.split('\t'); return [p[2] || BKC.ink3, p[1] || '', p[0] || '']; });
+    const r = m.getBoundingClientRect();
+    document.querySelectorAll('#bkBody .xh').forEach(l => l.setAttribute('visibility', 'hidden'));
+    BK.tipCh = ''; bkTipShow({title: L[0], rows}, r.left + r.width / 2, r.top);
+    return;
+  }
+  bkTipHide();
+}
+$('bkBody').addEventListener('pointerdown', bkPoint);
+$('bkBody').addEventListener('pointermove', e => { if(e.pointerType === 'mouse' || e.buttons) bkPoint(e); });
+$('bkBody').addEventListener('pointerleave', e => { if(e.pointerType === 'mouse') bkTipHide(); });
+$('bkScroll').addEventListener('scroll', () => { if($('bkTip').classList.contains('on')) bkTipHide(); }, {passive: true});
+$('bkBody').addEventListener('keydown', e => {
+  const svg = e.target.matches && e.target.matches('svg[data-ch]') ? e.target : null;
+  if(!svg || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) return;
+  e.preventDefault();
+  const C = BK.charts[svg.dataset.ch], cur = BK.tipCh === svg.dataset.ch ? BK.tipI : (e.key === 'ArrowLeft' ? C.F.n : -1);
+  bkTipAtGame(svg, cur + (e.key === 'ArrowRight' ? 1 : -1));
+});
+$('bkBody').addEventListener('focusout', e => { if(e.target.matches && e.target.matches('svg[data-ch]')) bkTipHide(); });
+let bkRz = 0;
+addEventListener('resize', () => { if(!BK.open) return; clearTimeout(bkRz); bkRz = setTimeout(() => { if(BK.open && $('bkBody').clientWidth !== BK.w) bookDraw(); }, 160); });
+
+/* ============ v3.24: reroll the opening ============
+   Before anyone has moved, either player may ask for the opening to be dealt
+   again: the five animal cards, the five token piles, or both. Against the
+   bot it just happens. With a friend the request goes through the room; they
+   agree or keep the deal, and the player who agrees deals (the room checks
+   the new table is still an untouched opening with the same player to start,
+   then hands it to both). A request waits for a friend who is away and ends
+   the moment anyone moves. One request each per deal. */
+const RR = {count: 0, out: null, inc: null, sheet: '', busy: 0, refused: ''};
+let pendingDeal = null, dealOK = false;
+function rrFresh(game){
+  game = game || g;
+  return !!game && !game.gameOver && game.phase === 'draft' && game.turnCount[0] + game.turnCount[1] === 0;
+}
+function rrDealKey(){ return g.market.map(c => c.def.nm).join() + '|' + JSON.stringify(g.central); }
+function rrWhat(cards, tokens){ return cards && tokens ? 'the cards and the tokens' : cards ? 'the cards' : 'the tokens'; }
+/* the deal itself: tokens go back in the bag and five piles are drawn; the
+   five cards go back in the deck, it is shuffled, and five are turned up */
+function rerollDeal(game, cards, tokens){
+  if(tokens){
+    game.central.forEach(p => { if(Array.isArray(p)) p.forEach(c => { game.bag[c]++; }); });
+    for(let i = 0; i < game.central.length; i++) game._refillPile(i);
+  }
+  if(cards){
+    game.market.forEach(c => game.deck.push(c.def));
+    game.market = [];
+    for(let i = game.deck.length - 1; i > 0; i--){
+      const j = (game.rng() * (i + 1)) | 0, t = game.deck[i];
+      game.deck[i] = game.deck[j]; game.deck[j] = t;
+    }
+    game._refillMarket();
+  }
+}
+/* cards slide out of the deck and tokens drop into their pockets */
+function dealIn(cards, tokens){
+  if(!reduceMotion && !document.hidden) pendingDeal = {cards: !!cards, tokens: !!tokens};
+  rebuild(); updateUI();
+}
+function rrReset(){
+  clearTimeout(RR.busy);
+  RR.count = 0; RR.out = RR.inc = null; RR.busy = 0; RR.refused = '';
+  rrClose();
+}
+/* a new opening is on the table */
+function rrLand(ng, cards, tokens, who){
+  g = ng;
+  undoStack = []; selTray = 0; settleMode = false; closeSettlePick();
+  clearTimeout(RR.busy);
+  RR.count++; RR.out = RR.inc = null; RR.busy = 0; RR.refused = '';
+  rrClose();
+  if(LIFT.on) liftFinish();
+  gameClock.start = Date.now(); gameClock.paused = 0; gameClock.pausedAt = paused ? Date.now() : 0;   /* the clock runs from the deal that is played */
+  oppSnap = g.turn === BOT ? snapOpp(g) : null;
+  dealIn(cards, tokens);
+  const what = cards && tokens ? 'New cards and tokens' : cards ? 'New cards' : 'New tokens';
+  toast(who === 'me' ? oppName() + ' agreed — ' + what.toLowerCase() : what + ' dealt');
+  sfx('note');
+}
+
+const RR_ICON = {
+  cards: '<svg viewBox="0 0 44 30" aria-hidden="true"><g fill="#fffbf1" stroke="#b29d6c" stroke-width="1.3"><rect x="3" y="6" width="13" height="20" rx="2" transform="rotate(-9 9.5 16)"/><rect x="15.5" y="4" width="13" height="20" rx="2"/><rect x="28" y="6" width="13" height="20" rx="2" transform="rotate(9 34.5 16)"/></g><path d="M19 11.5h6M19 15h6M19 18.5h4" stroke="#4f6a2c" stroke-width="1.5" stroke-linecap="round" fill="none"/></svg>',
+  tokens: '<svg viewBox="0 0 44 30" aria-hidden="true"><g stroke="rgba(0,0,0,.28)" stroke-width="1"><ellipse cx="11" cy="22" rx="8" ry="3.6" fill="#6b3a20"/><ellipse cx="11" cy="17.5" rx="8" ry="3.6" fill="#88ad38"/><ellipse cx="22" cy="23" rx="8" ry="3.6" fill="#6f7884"/><ellipse cx="22" cy="18.5" rx="8" ry="3.6" fill="#f0a92a"/><ellipse cx="22" cy="14" rx="8" ry="3.6" fill="#2786b8"/><ellipse cx="33" cy="22" rx="8" ry="3.6" fill="#cc2e35"/><ellipse cx="33" cy="17.5" rx="8" ry="3.6" fill="#2786b8"/></g></svg>'
+};
+function rrOptsHTML(){
+  const opt = (c, t, ico, nm, ds) => '<button class="rr-opt" data-c="' + c + '" data-t="' + t + '"><span class="ic">' + ico + '</span>' +
+    '<span class="tx"><span class="nm">' + nm + '</span><span class="ds">' + ds + '</span></span></button>';
+  return opt(1, 0, RR_ICON.cards, 'The cards', 'Five new animal cards from the deck') +
+    opt(0, 1, RR_ICON.tokens, 'The tokens', 'All five piles, drawn again from the bag') +
+    opt(1, 1, RR_ICON.cards + RR_ICON.tokens, 'Both', 'A whole new opening');
+}
+function rrOpen(kind){
+  const who = oppName(), T = $('rrTitle'), S2 = $('rrSub'), O = $('rrOpts'), Bn = $('rrBtns');
+  const btn = (txt, cls, fn) => { const b = document.createElement('button'); b.textContent = txt; if(cls) b.className = cls; b.onclick = fn; Bn.appendChild(b); return b; };
+  O.innerHTML = ''; Bn.innerHTML = '';
+  if(kind === 'pick'){
+    T.textContent = 'Deal again?';
+    S2.textContent = !MP.on ? 'A fresh opening before anyone moves. The bot doesn’t mind.'
+      : MP.oppJoined ? who + ' has to agree. Whoever starts still starts.' : 'Your friend is asked when they join.';
+    O.innerHTML = rrOptsHTML();
+    O.querySelectorAll('.rr-opt').forEach(b => { b.onclick = () => rrAsk(b.dataset.c === '1', b.dataset.t === '1'); });
+    btn('Keep this deal', '', () => rrClose());
+  } else if(kind === 'inc' && RR.inc){
+    T.textContent = who + ' wants a new deal';
+    S2.textContent = 'Deal ' + rrWhat(RR.inc.cards, RR.inc.tokens) + ' again? ' + (g.turn === HUMAN ? 'You still go first.' : who + ' still goes first.');
+    O.innerHTML = '<div class="rr-show">' + (RR.inc.cards ? RR_ICON.cards : '') + (RR.inc.tokens ? RR_ICON.tokens : '') + '</div>';
+    btn('Keep this deal', '', () => rrAnswer(false));
+    const yes = btn(RR.busy ? 'Dealing…' : 'Deal again', 'primary', () => rrAnswer(true));
+    yes.disabled = !!RR.busy; yes.id = 'rrYes';
+  } else if(kind === 'wait' && RR.out){
+    T.textContent = 'Waiting for ' + who;
+    S2.textContent = 'You asked to deal ' + rrWhat(RR.out.cards, RR.out.tokens) + ' again.' +
+      (RR.out.live === false ? ' They aren’t at the table; they’ll see it when they’re back.' : '') + ' Making a move withdraws it.';
+    btn('Withdraw', '', () => rrWithdraw());
+    btn('OK', 'primary', () => rrClose());
+  } else return;
+  RR.sheet = kind;
+  $('rr').classList.add('open');
+  const f = Bn.querySelector('.primary') || O.querySelector('button') || Bn.querySelector('button');
+  if(f) setTimeout(() => { try { f.focus({preventScroll: true}); } catch(_e){} }, 0);
+}
+function rrClose(kind){
+  if(kind && RR.sheet !== kind) return;
+  RR.sheet = '';
+  const el = $('rr'); if(el) el.classList.remove('open');
+}
+function rrTap(){
+  if(!rrFresh()) return;
+  if(RR.inc){ rrOpen('inc'); return; }
+  if(RR.out){ rrOpen('wait'); return; }
+  if(MP.on){
+    if(MP.capsKnown && !mpHas('reroll')){ toast(mpOldServer(MP.server) ? 'This room is on the old server — host a new room to reroll with a friend'
+      : 'Rerolls with a friend need the December room server update'); return; }
+    if(MP.conn !== 'online'){ toast('Not connected — try again in a moment'); mpProbe(); return; }
+    if(RR.refused && RR.refused === rrDealKey()){ toast(oppName() + ' kept this deal — they can still ask for a reroll themselves'); return; }
+  }
+  rrOpen('pick');
+}
+function rrAsk(cards, tokens){
+  rrClose();
+  if(!rrFresh()) return;
+  if(!MP.on){                                       /* the bot never minds */
+    rerollDeal(g, cards, tokens);
+    rrLand(g, cards, tokens, 'solo');
+    return;
+  }
+  const id = chatId();
+  if(!mpSend({t: 'reroll', op: 'ask', id, cards, tokens})){ toast('Not connected — try again in a moment'); mpProbe(); return; }
+  RR.out = {id, cards, tokens, live: null};
+  toast(MP.oppJoined ? 'Asked ' + oppName() + ' to deal ' + rrWhat(cards, tokens) + ' again' : 'Your friend will be asked when they join');
+  rrSyncUI();
+}
+function rrWithdraw(){
+  if(RR.out){ mpSend({t: 'reroll', op: 'cancel', id: RR.out.id}); RR.out = null; toast('Reroll withdrawn'); }
+  rrClose(); rrSyncUI();
+}
+function rrAnswer(yes){
+  const q = RR.inc;
+  if(!q){ rrClose(); return; }
+  if(!yes){
+    mpSend({t: 'reroll', op: 'no', id: q.id});
+    RR.inc = null; rrClose(); rrSyncUI();
+    return;
+  }
+  if(RR.busy) return;
+  if(!rrFresh()){ RR.inc = null; rrClose(); rrSyncUI(); return; }
+  if(!mpOpen() || MP.inflight || MP.outbox){ toast('Not in step with the room yet — try again in a moment'); mpProbe(); return; }
+  const ng = H.Game.deserialize(g.serialize());
+  rerollDeal(ng, q.cards, q.tokens);
+  if(!mpSend({t: 'reroll', op: 'yes', id: q.id, base: MP.v, state: mpFlip(ng.serialize())})){ toast('Not connected — try again in a moment'); return; }
+  RR.busy = setTimeout(() => { RR.busy = 0; if(RR.sheet === 'inc') rrOpen('inc'); rrSyncUI(); }, 6000);
+  if(RR.sheet === 'inc') rrOpen('inc');
+  rrSyncUI();
+}
+/* reroll messages from the room */
+function mpReroll(m){
+  const who = oppName();
+  if(m.op === 'ask'){
+    if(m.seat === MP.seat) return;
+    if(!rrFresh()){ mpSend({t: 'reroll', op: 'no', id: m.id}); return; }
+    RR.inc = {id: m.id, cards: !!m.cards, tokens: !!m.tokens};
+    rrOpen('inc'); sfx('note');
+  } else if(m.op === 'asked'){
+    if(RR.out && RR.out.id === m.id){
+      RR.out.live = !!m.live;
+      if(!m.live && MP.oppJoined) toast(who + ' isn’t at the table — they’ll see it when they’re back');
+    }
+  } else if(m.op === 'no'){
+    if(RR.out && RR.out.id === m.id){
+      RR.out = null; rrClose('wait');
+      if(!m.why){ RR.refused = rrDealKey(); toast(who + ' kept this deal'); }
+      else if(m.why === 'old_build') toast(who + '’s copy of the game is older — rerolls need v3.24 on both devices');
+      else if(m.why === 'busy') toast(who + ' has already asked for a reroll');
+    }
+    if(RR.inc && RR.inc.id === m.id){ RR.inc = null; clearTimeout(RR.busy); RR.busy = 0; rrClose('inc'); }
+  } else if(m.op === 'cancel'){
+    if(RR.inc && RR.inc.id === m.id){ RR.inc = null; rrClose('inc'); toast(who + ' withdrew the reroll'); }
+  }
+  rrSyncUI();
+}
+/* on (re)joining a room: a request that was waiting there */
+function rrWelcome(m){
+  const q = m.rr;
+  if(q && q.id && rrFresh()){
+    if(q.seat === MP.seat){ RR.out = {id: q.id, cards: !!q.cards, tokens: !!q.tokens, live: null}; RR.inc = null; }
+    else if(!RR.inc || RR.inc.id !== q.id){
+      RR.inc = {id: q.id, cards: !!q.cards, tokens: !!q.tokens}; RR.out = null;
+      setTimeout(() => { if(RR.inc && RR.inc.id === q.id && rrFresh() && !$('start').classList.contains('open')){ rrOpen('inc'); sfx('note'); } }, 800);
+    }
+  } else {
+    RR.out = RR.inc = null;
+    if(RR.sheet === 'inc' || RR.sheet === 'wait') rrClose();
+  }
+  rrSyncUI();
+}
+/* the room hands both players the new opening */
+function mpRerolled(m){
+  MP.v = m.v; MP.outbox = MP.inflight = null;
+  const ev = m.ev || {};
+  rrLand(H.Game.deserialize(mpCanon(mpFlip(m.state))), !!ev.cards, !!ev.tokens, ev.asker === MP.seat ? 'me' : 'them');
+  MP.synced = g.serialize(); mpSave();
+}
+/* the Reroll button stands in for Discard stuck while the opening is untouched */
+function rrSyncUI(){
+  const b = $('bReroll');
+  if(!b || !g) return;
+  const fresh = rrFresh();
+  if(!fresh){ RR.out = RR.inc = null; if(RR.sheet) rrClose(); }
+  b.hidden = !fresh;
+  if(fresh) $('bDiscard').hidden = true;
+  b.textContent = RR.inc ? 'Reroll?' : RR.out ? 'Asked…' : 'Reroll';
+  b.classList.toggle('on', !!RR.inc);
+  b.setAttribute('aria-label', RR.inc ? oppName() + ' asked for a reroll — answer' : RR.out ? 'Reroll asked — waiting for an answer' : 'Reroll the opening deal');
+}
+$('bReroll').addEventListener('click', rrTap);
+$('rr').addEventListener('click', e => { if(e.target.id === 'rr' && !RR.busy) rrClose(); });
+
+/* ============ v3.24: score pops ============
+   When a move changes a score the points lift off the piece that earned them
+   (your own) or off the scoreboard (your opponent's): +7, −3. Plain DOM, one
+   short CSS animation each; nothing is added to the 3D scene. */
+const FX = {serial: 0, seen: -1, you: 0, bot: 0, at: null, quiet: false};
+const _pv = new THREE.Vector3();
+function fxPopAt(x, y, d, cls){
+  const box = $('pops'); if(!box) return;
+  const el = document.createElement('i');
+  el.className = 'pop ' + (d > 0 ? 'up' : 'down') + (cls ? ' ' + cls : '');
+  el.textContent = (d > 0 ? '+' : '−') + Math.abs(d);
+  el.style.left = Math.round(x) + 'px'; el.style.top = Math.round(y) + 'px';
+  box.appendChild(el);
+  setTimeout(() => { if(el.parentNode) el.parentNode.removeChild(el); }, 1400);
+}
+function fxScores(s){
+  const you = s[HUMAN].Total, bot = s[BOT].Total;
+  if(FX.seen === FX.serial && !FX.quiet && !reduceMotion && !document.hidden && !$('start').classList.contains('open')){
+    const dy = you - FX.you, db = bot - FX.bot;
+    if(dy){
+      let done = false;
+      if(FX.at !== null && viewPlayer === HUMAN){
+        const p = hexPos(FX.at), h = g.players[HUMAN].bd[FX.at].length;
+        _pv.set(p.x, TOK_H * h + 0.75, p.z).project(camera);
+        const r = canvasRect();
+        if(_pv.z < 1){ fxPopAt(r.left + (_pv.x + 1) / 2 * r.width, r.top + (1 - _pv.y) / 2 * r.height, dy, 'world'); done = true; }
+      }
+      if(!done){ const c = $('chipYou').getBoundingClientRect(); fxPopAt(c.left + c.width / 2, c.bottom + 4, dy, 'chip'); }
+    }
+    if(db){ const c = $('chipBot').getBoundingClientRect(); fxPopAt(c.left + c.width / 2, c.bottom + 4, db, 'chip'); }
+  }
+  FX.seen = FX.serial; FX.you = you; FX.bot = bot; FX.at = null; FX.quiet = false;
+}
+
 /* boot */
-resize(); booted = true; syncHudVars(); fitView(true); newGame(undefined); mpBoot();
+resize(); booted = true; syncHudVars(); fitView(true); newGame(undefined); bookBoot(); mpBoot(); dealOK = true;   /* v3.24 */
 requestAnimationFrame(loop);
 </script>
 </body>
