@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="Harmonies 3D">
 <meta name="theme-color" content="#140c06">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Cpath d=%27M16 2l12 7v14l-12 7-12-7V9z%27 fill=%27%234f6a2c%27/%3E%3Cpath d=%27M16 9l6 3.5v7L16 23l-6-3.5v-7z%27 fill=%27%2388ad38%27/%3E%3C/svg%3E">
-<title>Harmonies · 3D v3.25</title>
+<title>Harmonies · 3D v3.26</title>
 <style>
 /* v3.18: type is embedded (latin subsets, ~80 KB) so the game looks the same offline,
    in the iOS webview and on the web: Fraunces (soft, wght 400-800, opsz 9-72) for
@@ -999,6 +999,11 @@ button.rm.armed{background:rgba(204,46,53,.1)}
   .bk-vs b{font-size:38px}
 }
 @media (prefers-reduced-motion:reduce){ #rr.open, #rr .pbox, #book.open, .bk-sheet, .pop{animation:none} .pop{display:none} }
+
+/* ---------- v3.26: "which player are you?" ---------- */
+.st-claim{margin-top:10px;padding:12px 12px 12px;border:1px solid var(--edge-soft);border-radius:var(--r-m);background:var(--stock-hi)}
+.st-claim .hint{margin:0 0 10px;text-align:center}
+.st-claim .btnrow button{min-height:44px;min-width:128px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -1174,13 +1179,17 @@ button.rm.armed{background:rgba(204,46,53,.1)}
         <div class="btnrow st-center"><button id="mpInvite" class="primary">Invite</button><button id="mpToTable">Go to the table</button></div>
       </div>
       <p class="st-msg" id="mpMsg" role="status" aria-live="polite"></p>
+      <div class="st-claim" id="mpClaim" hidden>
+        <p class="hint">If one of them is you, take your seat here. It moves from the browser or device you joined on.</p>
+        <div class="btnrow st-center" id="mpClaimBtns"></div>
+      </div>
       <details class="st-server" id="mpServerBox"><summary>Room server</summary>
         <input id="mpServer" type="url" inputmode="url" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="https://harmonies-rooms.you.workers.dev" aria-label="Room server address">
         <p class="hint">Already set to your Cloudflare server. Change it only to play through another one, such as the iMac at home.</p>
       </details>
       <button id="mpBack" class="quiet st-back">Back</button>
     </div>
-    <p class="foot">Harmonies 3D · v3.25 · base game, side A</p>
+    <p class="foot">Harmonies 3D · v3.26 · base game, side A</p>
   </div>
 </div>
 
@@ -1209,7 +1218,7 @@ button.rm.armed{background:rgba(204,46,53,.1)}
       <button class="skin" role="radio" aria-checked="false" data-skin="studio"><span class="sw sw-studio" aria-hidden="true"></span><span class="nm">Studio</span><span class="ds">Quiet and easy on the battery</span></button>
     </div>
     <label class="check"><input type="checkbox" id="nsfwToggle"><span class="box" aria-hidden="true"></span><span class="txt"><span class="nm">NSFW</span></span></label>
-    <p class="foot">Harmonies 3D · v3.25 · base game, side A</p>
+    <p class="foot">Harmonies 3D · v3.26 · base game, side A</p>
   </div>
 </div>
 
@@ -1836,6 +1845,16 @@ window.CARD_META = {"aspect": 0.58394, "radius": 0.0484, "cubeU": 0.898, "cubeV0
 </script>
 <script>
 'use strict';
+/* v3.26 — a seat follows its player. An invite link opens in the browser; the
+   Home Screen app keeps its own storage, so typing the room code there was
+   turned away as a third player and the pair had to start again. Now the room
+   (December server v4) hands a seat to its own player: by name, or when this
+   copy asks "which player are you?" and is told. The copy left behind steps
+   aside and offers the game back from Resume; a seat only moves when its
+   player asks, so two open copies never fight over it. A code or link for a
+   room this copy is already in goes straight back to it, a "Your Turn" link
+   works in any browser, and a join that fails no longer forgets the game
+   already in play. */
 /* v3.25 — the room server has a new home, harmonies-rooms.johns-game-night.workers.dev,
    and it is the December server: rerolls with a friend and the scorebook on the
    server work from the first game. A device that remembered the old address moves
@@ -7796,7 +7815,7 @@ async function buildShareImage(D){
   const foot = [D.date.toLocaleDateString(undefined, {year: 'numeric', month: 'short', day: 'numeric'}), 'played ' + fmtTime(D.ms)];
   if(D.seed !== undefined) foot.push('seed ' + D.seed);
   x.fillText(foot.join(' · '), W / 2, y);
-  x.font = '600 20px ' + sans; x.fillText('Harmonies 3D · v3.25 · base game, side A', W / 2, y + 32);
+  x.font = '600 20px ' + sans; x.fillText('Harmonies 3D · v3.26 · base game, side A', W / 2, y + 32);
   /* trim: the frame and paper go underneath what was drawn */
   const outH = Math.min(Hh, Math.ceil(y + 76));
   const out = document.createElement('canvas'); out.width = W; out.height = outH;
@@ -7905,7 +7924,7 @@ const MP_OLD_SERVERS = ['https://harmonies-rooms.johns-games.workers.dev'];
 const mpBare = s => String(s || '').trim().toLowerCase().replace(/^[a-z][a-z0-9+.-]*:\/\//, '').replace(/\/+$/, '');
 const mpOldServer = s => { const b = mpBare(s); return !!b && MP_OLD_SERVERS.some(o => mpBare(o) === b); };
 const MP_KEY = 'h3d.mp';
-const MP_CAPS = ['reroll', 'finals'];              /* v3.24: what this copy understands beyond moves */
+const MP_CAPS = ['reroll', 'finals', 'seat'];      /* v3.24: what this copy understands beyond moves; v3.26: seat */
 var MP = {                             /* var: the arena's score screen can draw before this runs */
   on: false, joining: '', conn: 'off',     /* conn: off | connecting | online | offline */
   ws: null, server: '', room: '', token: '', seat: 0,
@@ -7934,7 +7953,7 @@ function mpSave(){
   if(!MP.on || !MP.token) return;
   lsSet(MP_KEY, JSON.stringify({server: MP.server, room: MP.room, token: MP.token, seat: MP.seat,
     me: MP.me, opp: MP.opp, v: MP.v, synced: MP.synced, local: g ? g.serialize() : '',
-    chat: CHAT.log.slice(-60), unread: CHAT.unread, caps: MP.caps || [], fin: MP.fin || 0}));     /* v3.23; v3.24: fin */
+    chat: CHAT.log.slice(-60), unread: CHAT.unread, caps: MP.caps || [], fin: MP.fin || 0, rid: MP.rid || 0}));     /* v3.23; v3.24: fin; v3.26: rid */
 }
 function mpSaved(){
   try { const s = JSON.parse(lsGet(MP_KEY) || 'null'); return s && s.room && s.token && s.server ? s : null; }
@@ -7967,14 +7986,20 @@ function mpConnect(){
     if(MP.ws !== ws) return;
     const hello = {t: 'hello', proto: MP_PROTO, build: MP_COMPAT, name: MP.me, caps: MP_CAPS, fin: MP.fin || 0};   /* v3.24 */
     if(MP.token) hello.token = MP.token;
+    if(MP.claim === 0 || MP.claim === 1) hello.claim = MP.claim;   /* v3.26: "that seat is mine" (Resume, or the answer to "which player are you?") */
+    if(MP.rid) hello.rid = MP.rid;                                 /*        and which room this copy remembers under that code */
     else if(MP.creating) hello.create = {state: mpFlip(MP.creating)};
     ws.send(JSON.stringify(hello));
   };
   ws.onmessage = e => { if(MP.ws === ws) mpOnMessage(e.data); };
-  ws.onclose = () => mpLost(ws);
+  ws.onclose = e => mpLost(ws, e);
 }
-function mpLost(ws){
+function mpLost(ws, e){
   if(MP.ws !== ws) return;
+  /* v3.26: the room closed this connection because another copy of the game sat down in this seat: with the
+     seat's own token (4000: another tab of this browser, on any server) or by taking the seat over (4002).
+     Reconnecting would only push that copy out in turn, so this one steps aside. */
+  if(e && (e.code === 4000 || e.code === 4002) && MP.on){ mpMoved(null, e.code === 4000); return; }
   ws.onclose = ws.onmessage = ws.onopen = null;
   try { ws.close(); } catch(_e){}
   MP.ws = null; MP.pongDue = 0; clearInterval(MP.pingTimer);
@@ -8027,10 +8052,12 @@ function mpOnMessage(raw){
   else if(m.t === 'nudge') mpNudge(m);
   else if(m.t === 'nudged') mpNudged(m);
   else if(m.t === 'reroll') mpReroll(m);          /* v3.24 */
+  else if(m.t === 'moved') mpMoved(m);            /* v3.26 */
 }
 function mpWelcome(m){
   const entering = !MP.on;
   MP.seat = m.seat; MP.token = m.token;
+  MP.claim = null; if(Number.isFinite(m.rid)) MP.rid = m.rid;    /* v3.26 */
   const other = 1 - m.seat;
   MP.me = m.names[m.seat] || MP.me;
   MP.opp = m.names[other] || '';
@@ -8071,8 +8098,10 @@ function mpWelcome(m){
   mpSyncStart();
   if(entering){
     if(MP.oppJoined) closeStart();
-    if(MP.oppJoined || MP.seat === 1) toast(g.turn === HUMAN ? 'You go first' : oppName() + ' goes first');
+    if(!m.took && (MP.oppJoined || MP.seat === 1)) toast(g.turn === HUMAN ? 'You go first' : oppName() + ' goes first');
   }
+  /* v3.26: the seat came over from another browser, app or device */
+  if(m.took) toast('Your seat is here now' + (g.gameOver ? '' : g.turn === HUMAN ? ' — your turn' : ' — ' + oppName() + '’s turn'));
 }
 function mpRemote(m){
   MP.v = m.v;
@@ -8118,6 +8147,7 @@ function mpError(m){
     MP.room = mpNewCode(); mpConnect(); return;
   }
   const msg = m.msg || 'The room server said no.';
+  if(MP.on && code === 'room_full'){ mpMoved(m); return; }        /* v3.26: another copy of the game holds this seat now */
   if(MP.on && (code === 'no_room' || code === 'version' || code === 'proto')){
     mpStop(code !== 'no_room');          /* an expired room is forgotten; a version clash can be resumed later */
     newGame(undefined);
@@ -8127,8 +8157,9 @@ function mpError(m){
     MP.joining = ''; const ws = MP.ws; MP.ws = null;
     if(ws){ ws.onclose = null; try { ws.close(); } catch(_e){} }
     mpSetConn('off');
-    if(code === 'no_room' || code === 'room_full' || code === 'version') lsSet(MP_KEY, null);
-    mpFail(msg, false);
+    /* v3.26: a join that fails no longer forgets the game this device was already in, and a full room may hold your own seat */
+    if(code === 'room_full' && Array.isArray(m.names)){ mpAskSeat(m.names); return; }
+    mpFail(code === 'room_full' && !Array.isArray(m.names) ? msg + ' If you are one of them, open the game where you joined it.' : msg, false);
     return;
   }
   if(MP.on) toast(msg);
@@ -8260,7 +8291,9 @@ function mpBegin(o){
   if(MP.on) mpStop(true);
   Object.assign(MP, {server: o.server, me: o.me, room: o.room, token: '', seat: 0, opp: '',
     oppJoined: false, oppOnline: false, v: 0, synced: '', inflight: null, outbox: null, lastSent: '',
-    creating: o.creating || null, joining: o.joining, retry: 0, rematching: false, caps: [], capsKnown: false, fin: 0, finNow: 0});
+    creating: o.creating || null, joining: o.joining, retry: 0, rematching: false, caps: [], capsKnown: false, fin: 0, finNow: 0,
+    claim: o.claim === 0 || o.claim === 1 ? o.claim : null, rid: 0});     /* v3.26 */
+  mpClaimHide();
   chatReset();                                    /* v3.23: a new room, a clean pad */
   mpFail('', false);
   mpConnect();
@@ -8277,15 +8310,18 @@ function mpJoin(){
   const r = mpReady(); if(!r) return;
   const code = $('mpCode').value.toUpperCase().replace(/[^A-Z0-9]/g, '');
   if(code.length < 4){ mpFail('Type the room code your friend sees on their screen.', false); $('mpCode').focus(); return; }
+  const sv = mpSaved();                           /* v3.26: this copy already holds a seat in that room: go back to it */
+  if(sv && sv.room === code && mpBare(sv.server) === mpBare(r.server)){ sv.me = r.me; mpMsg(''); mpClaimHide(); closeStart(); mpResume(sv); return; }
   mpMsg('Joining ' + code + '…', true);
   mpBegin({server: r.server, me: r.me, room: code, joining: 'join'});
 }
-function mpResume(s){
+function mpResume(s, quiet){              /* quiet (v3.26): opened by a link, not asked for by hand */
   if(MP.on) mpStop(true);
   Object.assign(MP, {server: s.server, me: s.me || '', room: s.room, token: s.token, seat: s.seat === 1 ? 1 : 0,
     opp: s.opp || '', oppJoined: !!s.opp, oppOnline: false, v: s.v || 0, synced: s.synced || '',
     inflight: null, outbox: null, lastSent: '', creating: null, joining: '', retry: 0, rematching: false,
-    caps: Array.isArray(s.caps) ? s.caps : [], capsKnown: false, fin: s.fin || 0, finNow: 0});
+    caps: Array.isArray(s.caps) ? s.caps : [], capsKnown: false, fin: s.fin || 0, finNow: 0,
+    claim: quiet ? null : s.seat === 1 ? 1 : 0, rid: s.rid || 0});     /* v3.26: coming back by hand says "that seat is mine", wherever it has been since */
   /* v3.23: the pad as it was, until the room hands over its copy */
   CHAT.log = Array.isArray(s.chat) ? s.chat.filter(x => x && typeof x.text === 'string') : [];
   CHAT.unread = s.unread || 0; CHAT.outbox = CHAT.log.filter(x => x.pending).map(x => x.id); padDirty = true;
@@ -8418,7 +8454,8 @@ function mpSyncStart(){
   $('stMain').hidden = mode !== 'main';
   $('stFriendPanel').hidden = mode !== 'friend';
   $('stResume').hidden = !saved || MP.on;
-  if(saved) $('stResumeWho').textContent = (saved.opp ? 'with ' + saved.opp + ' · ' : '') + 'room ' + saved.room;
+  if(saved) $('stResumeWho').textContent = saved.away ? 'Room ' + saved.room + ' is open somewhere else now. Tap to play it here.'   /* v3.26 */
+    : (saved.opp ? 'with ' + saved.opp + ' · ' : '') + 'room ' + saved.room;
   const waiting = MP.on && !MP.oppJoined && MP.seat === 0;
   const busy = !!MP.joining;
   $('mpChoose').hidden = waiting;
@@ -8435,7 +8472,7 @@ $('mpCode').addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventD
 $('mpCode').addEventListener('input', e => { const v = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ''); if(v !== e.target.value) e.target.value = v; });
 $('mpBack').addEventListener('click', () => {
   if(MP.joining || (MP.on && !MP.oppJoined)){ mpStop(false); newGame(undefined); }
-  mpMsg(''); openStart('main');
+  mpMsg(''); mpClaimHide(); openStart('main');
 });
 $('mpInvite').addEventListener('click', mpInvite);
 $('mpToTable').addEventListener('click', closeStart);
@@ -8468,18 +8505,19 @@ function mpBoot(){
   $('mpServer').value = lsGet('h3d.mp.server') || MP_DEFAULT_SERVER;
   mpDetectServer();
   const link = mpParseLink();
-  if(link && link.play){                          /* v3.23: "Your Turn" — straight back into that game */
-    const sv = mpSaved();
-    if(sv && sv.room === link.play){ closeStart(); mpResume(sv); return; }
-    openStart('main');
-    if(!sv) toast('Room ' + link.play + ': open the game where you were playing it');
-    return;
-  }
   if(link){
-    $('mpCode').value = link.code;
+    const code = link.play || link.code, sv = mpSaved();
+    const mine = sv && sv.room === code && (link.play || !link.server || mpBare(link.server) === mpBare(sv.server));
+    /* this copy holds a seat in that room: straight back in (v3.23 for "Your Turn" links, v3.26 for invites too).
+       If the seat has since been taken up somewhere else, a link alone does not pull it back: Resume is there, and says so. */
+    if(mine && !sv.away){ closeStart(); mpResume(sv, true); return; }
+    if(mine){ openStart('main'); return; }
+    /* otherwise sit down here: a first visit, or (v3.26) a seat taken in another browser or app, which the room hands over */
+    $('mpCode').value = code;
     if(link.server) $('mpServer').value = link.server;
     openStart('friend');
-    mpMsg('Joining room ' + link.code + ' — add your name, then Join.', true);
+    mpMsg(link.play ? 'Room ' + code + ' — ' + ($('mpName').value ? 'Join to play it here.' : 'add your name, then Join to play it here.')
+                    : 'Joining room ' + code + ' — add your name, then Join.', true);
     return;
   }
   openStart('main');
@@ -10276,6 +10314,70 @@ function fxScores(s){
     if(db){ const c = $('chipBot').getBoundingClientRect(); fxPopAt(c.left + c.width / 2, c.bottom + 4, db, 'chip'); }
   }
   FX.seen = FX.serial; FX.you = you; FX.bot = bot; FX.at = null; FX.quiet = false;
+}
+
+/* ============ v3.26: a seat follows its player ============
+   An invite link opens in the browser. Many people play from the Home Screen
+   app, which keeps its own storage and so never saw the seat the browser took.
+   Typing the room code there was turned away: "already has two players", and
+   the pair had to start a new room.
+   With the December room server (v4) the room hands a seat to its own player:
+   to a copy of the game that comes in by the room code under the seat's name,
+   or to one that says which seat is its own. This copy asks "which player are
+   you?" when the room is full, and steps aside (mpMoved) when its seat is taken
+   up somewhere else; Resume game, or the room code, then brings it back. A seat
+   only moves when its player asks: a copy that merely wakes up and reconnects
+   is turned away and steps aside too. Rooms on an older server play as before. */
+function mpClaimHide(){
+  const c = $('mpClaim');
+  if(c && !c.hidden){ c.hidden = true; $('mpClaimBtns').textContent = ''; }
+  MP.ask = null;
+}
+/* the room is full: one of the two may be this player, in another browser, app or device */
+function mpAskSeat(names){
+  const key = n => String(n || '').trim().toLowerCase().replace(/\s+/g, ' ');
+  const same = key(names[0]) === key(names[1]);
+  const row = $('mpClaimBtns');
+  MP.ask = {room: MP.room, server: MP.server};
+  row.textContent = '';
+  [0, 1].forEach(s => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.dataset.seat = s;
+    b.textContent = 'I’m ' + (names[s] || (s ? 'the guest' : 'the host')) + (same ? (s ? ' (joined)' : ' (host)') : '');
+    row.appendChild(b);
+  });
+  $('mpClaim').hidden = false;
+  mpMsg('Room ' + MP.room + ' already has two players.', true);
+  mpSyncStart();
+  /* put the keyboard away and bring the question into view: on a small phone it sits below the fold */
+  try { $('mpCode').blur(); $('mpName').blur(); $('mpClaim').scrollIntoView({block: 'nearest'}); } catch(_e){}
+}
+$('mpClaimBtns').addEventListener('click', e => {
+  const b = e.target && e.target.closest ? e.target.closest('button[data-seat]') : null;
+  if(!b || !MP.ask || MP.joining) return;
+  const r = mpReady(); if(!r) return;
+  const ask = MP.ask, seat = b.dataset.seat === '1' ? 1 : 0;
+  mpBegin({server: ask.server, me: r.me, room: ask.room, joining: 'join', claim: seat});
+  mpMsg('Taking your seat…', true);
+});
+$('mpCode').addEventListener('input', mpClaimHide);
+
+/* this copy's seat is now held by another copy of the game (the room said so, closed our connection
+   for it, or turned our old token away): stop, keep what Resume needs, and say where the game went.
+   sameStore: the other copy came in with this seat's own token, so it shares this browser's storage
+   (another tab); what is saved there is its game too and is left as it is. */
+function mpMoved(_m, sameStore){
+  if(!MP.on) return;
+  const room = MP.room;
+  const ws = MP.ws; MP.ws = null;                 /* that connection is finished: nothing more goes out on it */
+  if(ws){ ws.onclose = ws.onmessage = ws.onopen = null; try { ws.close(); } catch(_e){} }
+  const sv = mpSaved();
+  if(sv && sv.room === room && !sameStore){ sv.away = 1; lsSet(MP_KEY, JSON.stringify(sv)); }
+  mpStop(true);
+  if(paused) closePause();
+  newGame(undefined);
+  mpMsg(''); mpClaimHide();
+  openStart('main');
 }
 
 /* boot */
